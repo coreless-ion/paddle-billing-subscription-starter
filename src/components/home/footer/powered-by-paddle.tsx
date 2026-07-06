@@ -4,8 +4,8 @@ import { Separator } from '@/components/ui/separator';
 
 const footerLinks = [
   { href: '/about', label: 'About' },
-  { href: '/terms', label: 'Terms and Conditions' },
-  { href: '/privacy', label: 'Privacy Policy' },
+  { href: '/terms', label: 'Terms' },
+  { href: '/privacy', label: 'Privacy' },
 ];
 
 export function PoweredByPaddle() {
@@ -15,7 +15,7 @@ export function PoweredByPaddle() {
       <footer className={'mx-auto max-w-7xl px-8 py-8'}>
         <div className={'flex flex-col gap-6 text-muted-foreground md:flex-row md:items-center md:justify-between'}>
           <div className={'max-w-2xl'}>
-            <p className={'text-base font-medium text-primary'}>Paynis Private Exchange</p>
+            <p className={'text-base font-medium text-primary'}>Paynis</p>
             <p className={'mt-2 text-sm leading-6'}>Secure Private Exchange Platform.</p>
           </div>
           <nav className={'flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-end'} aria-label="Footer links">
