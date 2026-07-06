@@ -16,7 +16,7 @@ export function LegalPageShell({ title, updatedAt, children }: LegalPageShellPro
       <HomePageBackground />
       <header className={'mx-auto flex max-w-7xl items-center justify-between px-[32px] py-[18px]'}>
         <Link className={'flex items-center'} href={'/'} aria-label="Paynis home">
-          <Image className="block w-auto" src="/whitelogo.svg" width={131} height={28} alt="Paynis" />
+          <Image className="block h-10 w-10" src="/whitelogo.svg" width={40} height={40} alt="Paynis" />
         </Link>
         <Link
           className={
