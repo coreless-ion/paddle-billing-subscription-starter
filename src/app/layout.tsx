@@ -8,10 +8,10 @@ import { Toaster } from '@/components/ui/toaster';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://paddle-billing.vercel.app'),
-  title: 'AeroEdit',
+  metadataBase: new URL('https://paynis.com'),
+  title: 'Paynis Private Exchange',
   description:
-    'AeroEdit is a powerful team design collaboration app and image editor. With plans for businesses of all sizes, streamline your workflow with real-time collaboration, advanced editing tools, and seamless project management.',
+    'Paynis Private Exchange is a private platform for crypto exchanges to FIAT and FIAT to crypto, serving customers in 65+ countries.',
 };
 
 export default function RootLayout({

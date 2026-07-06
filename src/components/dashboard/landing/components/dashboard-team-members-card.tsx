@@ -8,25 +8,25 @@ import { Plus } from 'lucide-react';
 const teamMembers = [
   {
     name: 'Daniel Cromitch',
-    email: 'dc@paddle.com',
+    email: 'dc@paynis.com',
     initials: 'DC',
     role: 'Owner',
   },
   {
     name: 'Melissa Lee',
-    email: 'ml@paddle.com',
+    email: 'ml@paynis.com',
     initials: 'ML',
     role: 'Member',
   },
   {
     name: 'Jackson Khan',
-    email: 'JK@paddle.com',
+    email: 'JK@paynis.com',
     initials: 'JK',
     role: 'Member',
   },
   {
     name: 'Isa Lopez',
-    email: 'il@paddle.com',
+    email: 'il@paynis.com',
     initials: 'IL',
     role: 'Guest',
   },
