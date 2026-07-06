@@ -1,0 +1,7 @@
+<svg width="178" height="52" viewBox="0 0 178 52" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="trust-title">
+  <title id="trust-title">Trust Wallet</title>
+  <path d="M26 4L44 11.6V25.3C44 36.7 36.5 46.9 26 50C15.5 46.9 8 36.7 8 25.3V11.6L26 4Z" fill="#3375BB"/>
+  <path d="M26 8.7L39.7 14.5V25.2C39.7 34.1 34 42.2 26 45.2V8.7Z" fill="#2B62A0"/>
+  <path d="M26 8.7L12.3 14.5V25.2C12.3 34.1 18 42.2 26 45.2V8.7Z" fill="#3B8DDE"/>
+  <text x="58" y="34" fill="#F7F8F9" font-family="Inter, Arial, sans-serif" font-size="25" font-weight="700" letter-spacing="-0.6">Trust</text>
+</svg>
