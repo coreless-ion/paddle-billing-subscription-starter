@@ -57,27 +57,8 @@ export function AboutPage() {
             </p>
           </section>
 
-          <section className={'mt-14 grid gap-5 md:grid-cols-[0.9fr_1.1fr] md:items-center'}>
-            <div
-              className={
-                'overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.03] shadow-[0_24px_80px_rgba(0,0,0,0.18)]'
-              }
-            >
-              <Image
-                src={
-                  'https://cdn.dribbble.com/userupload/18821751/file/original-b20c702f044e71229b37c3dbf208d73a.png?resize=752x&vertical=center'
-                }
-                alt={'Private exchange dashboard illustration'}
-                width={752}
-                height={564}
-                className={'h-full min-h-[280px] w-full object-cover'}
-              />
-            </div>
-            <div
-              className={
-                'overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.03] shadow-[0_24px_80px_rgba(0,0,0,0.18)]'
-              }
-            >
+          <section className={'mt-14 grid gap-5 md:grid-cols-[1.1fr_0.9fr] md:items-end'}>
+            <div className={'relative overflow-hidden rounded-[28px] shadow-[0_24px_80px_rgba(0,0,0,0.18)]'}>
               <Image
                 src={
                   'https://cdn.dribbble.com/userupload/44170396/file/original-636a4266830e84947065a00db5347480.png?resize=2400x1800&vertical=center'
@@ -85,7 +66,18 @@ export function AboutPage() {
                 alt={'Secure crypto exchange interface illustration'}
                 width={1200}
                 height={900}
-                className={'h-full min-h-[280px] w-full object-cover'}
+                className={'h-full min-h-[340px] w-full object-cover'}
+              />
+            </div>
+            <div className={'relative overflow-hidden rounded-[28px] shadow-[0_18px_60px_rgba(0,0,0,0.16)] md:mb-10'}>
+              <Image
+                src={
+                  'https://cdn.dribbble.com/userupload/18821751/file/original-b20c702f044e71229b37c3dbf208d73a.png?resize=752x&vertical=center'
+                }
+                alt={'Private exchange dashboard illustration'}
+                width={752}
+                height={564}
+                className={'h-full min-h-[260px] w-full object-cover'}
               />
             </div>
           </section>
@@ -104,11 +96,7 @@ export function AboutPage() {
             ))}
           </section>
 
-          <section
-            className={
-              'mt-6 rounded-3xl border border-white/10 bg-white/[0.03] p-6 shadow-[0_24px_80px_rgba(0,0,0,0.14)] backdrop-blur md:p-8'
-            }
-          >
+          <section className={'mt-10'}>
             <div className={'grid gap-8 md:grid-cols-[0.9fr_1.1fr] md:items-start'}>
               <div>
                 <p className={'text-sm font-medium uppercase tracking-[0.24em] text-muted-foreground'}>How it works</p>
