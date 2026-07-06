@@ -548,13 +548,7 @@ export function ExchangePage() {
             {stage === 'status' && renderStatusStage()}
           </div>
 
-          <div
-            className={
-              stage === 'amount'
-                ? 'mt-3 grid shrink-0 grid-cols-1 gap-2 sm:mt-4 sm:gap-3'
-                : 'mt-3 grid shrink-0 grid-cols-2 gap-2 sm:mt-4 sm:gap-3'
-            }
-          >
+          <div className={'mt-3 grid shrink-0 grid-cols-2 gap-2 sm:mt-4 sm:gap-3'}>
             {stage === 'amount' ? (
               <>
                 <Button
@@ -565,6 +559,15 @@ export function ExchangePage() {
                   }
                 >
                   Convert to FIAT
+                </Button>
+                <Button
+                  disabled={true}
+                  type={'button'}
+                  className={
+                    'h-12 rounded-full bg-[#6374df] px-3 text-sm font-semibold text-white opacity-50 hover:bg-[#6374df] sm:h-14 sm:text-base'
+                  }
+                >
+                  Convert to crypto
                 </Button>
               </>
             ) : (
