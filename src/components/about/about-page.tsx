@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useState } from 'react';
 import '../../styles/home-page.css';
 import { Footer } from '@/components/home/footer/footer';
@@ -54,6 +55,39 @@ export function AboutPage() {
               Paynis is designed for people who need a calmer, clearer way to request private exchange services across
               crypto-to-FIAT, FIAT-to-crypto, crypto-to-crypto, and other supported conversion paths.
             </p>
+          </section>
+
+          <section className={'mt-14 grid gap-5 md:grid-cols-[0.9fr_1.1fr] md:items-center'}>
+            <div
+              className={
+                'overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.03] shadow-[0_24px_80px_rgba(0,0,0,0.18)]'
+              }
+            >
+              <Image
+                src={
+                  'https://cdn.dribbble.com/userupload/18821751/file/original-b20c702f044e71229b37c3dbf208d73a.png?resize=752x&vertical=center'
+                }
+                alt={'Private exchange dashboard illustration'}
+                width={752}
+                height={564}
+                className={'h-full min-h-[280px] w-full object-cover'}
+              />
+            </div>
+            <div
+              className={
+                'overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.03] shadow-[0_24px_80px_rgba(0,0,0,0.18)]'
+              }
+            >
+              <Image
+                src={
+                  'https://cdn.dribbble.com/userupload/44170396/file/original-636a4266830e84947065a00db5347480.png?resize=2400x1800&vertical=center'
+                }
+                alt={'Secure crypto exchange interface illustration'}
+                width={1200}
+                height={900}
+                className={'h-full min-h-[280px] w-full object-cover'}
+              />
+            </div>
           </section>
 
           <section className={'mt-14 grid gap-5 md:grid-cols-3'}>

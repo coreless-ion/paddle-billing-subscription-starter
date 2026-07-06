@@ -9,6 +9,9 @@ export const metadata: Metadata = {
   title: 'Paynis - Secure Private Exchange Platform',
   description:
     'Paynis is a secure private exchange platform for crypto-to-FIAT, FIAT-to-crypto, and crypto-to-crypto exchanges, serving customers in 65+ countries.',
+  icons: {
+    icon: '/blacklogo.svg',
+  },
 };
 
 export default function RootLayout({
