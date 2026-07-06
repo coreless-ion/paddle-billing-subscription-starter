@@ -1,7 +1,8 @@
 'use client';
 
-import { ChangeEvent, FormEvent, useMemo, useState } from 'react';
+import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import '../../styles/home-page.css';
 import Header from '@/components/home/header/header';
 import { PoweredByPaddle } from '@/components/home/footer/powered-by-paddle';
@@ -12,9 +13,10 @@ import { Label } from '@/components/ui/label';
 
 const BTC_USD_RATE = '63,159.00';
 const USD_GBP_RATE = '0.79';
-const AVAILABLE_BALANCE = 24580;
+const AVAILABLE_BALANCE = 255800;
 const TRANSFER_FEE_RATE = 0.05;
-const ACCOUNT_NAME = 'Adam Smith';
+const EXCHANGE_SESSION_SECONDS = 5 * 60;
+const ACCOUNT_NAME = 'Christopher Woodgate';
 
 type WithdrawalType = 'fiat' | 'crypto' | null;
 type WithdrawalStage = 'amount' | 'bank' | 'bank-transfer' | 'crypto-options' | 'wallet' | 'confirm' | 'status';
@@ -64,12 +66,32 @@ const formatGbp = (amount: number) =>
 const textInputClass = 'bg-white text-black placeholder:text-black/40';
 
 export function ExchangePage() {
+  const router = useRouter();
   const [stage, setStage] = useState<WithdrawalStage>('amount');
   const [withdrawalType, setWithdrawalType] = useState<WithdrawalType>(null);
   const [withdrawAmount, setWithdrawAmount] = useState('');
   const [bankDetails, setBankDetails] = useState<BankDetails>(initialBankDetails);
   const [selectedCrypto, setSelectedCrypto] = useState('');
   const [walletAddress, setWalletAddress] = useState('');
+  const [secondsRemaining, setSecondsRemaining] = useState(EXCHANGE_SESSION_SECONDS);
+
+  useEffect(() => {
+    const countdownInterval = window.setInterval(() => {
+      setSecondsRemaining((currentSeconds) => Math.max(currentSeconds - 1, 0));
+    }, 1000);
+    const homeRedirectTimeout = window.setTimeout(() => {
+      router.push('/');
+    }, EXCHANGE_SESSION_SECONDS * 1000);
+
+    return () => {
+      window.clearInterval(countdownInterval);
+      window.clearTimeout(homeRedirectTimeout);
+    };
+  }, [router]);
+
+  const timerMinutes = Math.floor(secondsRemaining / 60);
+  const timerSeconds = String(secondsRemaining % 60).padStart(2, '0');
+  const exchangeTimerLabel = `${timerMinutes}:${timerSeconds}`;
 
   const numericAmount = Number(withdrawAmount) || 0;
   const fee = numericAmount * TRANSFER_FEE_RATE;
@@ -498,7 +520,12 @@ export function ExchangePage() {
   return (
     <div className={'relative flex h-dvh flex-col overflow-hidden'}>
       <HomePageBackground />
-      <Header user={null} accountLabel={'User: 890289'} accountName={'Christopher Woodgate'} />
+      <Header
+        user={null}
+        accountLabel={'User: 890289'}
+        accountName={'Christopher Woodgate'}
+        sessionTimerLabel={exchangeTimerLabel}
+      />
       <main
         className={
           'mx-auto flex min-h-0 w-full max-w-7xl flex-1 items-center justify-center px-4 py-3 sm:px-[32px] sm:py-4'

@@ -1,6 +1,7 @@
 'use client';
 
 import { ChangeEvent, ClipboardEvent, FormEvent, KeyboardEvent, useMemo, useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -31,6 +32,7 @@ type MaskedCodeInputProps = {
 };
 
 function MaskedCodeInput({ id, label, maxLength, name, onChange, placeholder, value }: MaskedCodeInputProps) {
+  const [isRevealed, setIsRevealed] = useState(false);
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.metaKey || event.ctrlKey || event.altKey || event.key === 'Tab') {
       return;
@@ -62,6 +64,11 @@ function MaskedCodeInput({ id, label, maxLength, name, onChange, placeholder, va
       return;
     }
 
+    if (isRevealed) {
+      onChange(sanitizeCode(rawValue, maxLength));
+      return;
+    }
+
     const typedCharacters = rawValue.replace(/\*/g, '');
 
     if (typedCharacters) {
@@ -79,41 +86,64 @@ function MaskedCodeInput({ id, label, maxLength, name, onChange, placeholder, va
       <label className={'text-sm font-medium'} htmlFor={id}>
         {label}
       </label>
-      <Input
-        id={id}
-        name={name}
-        autoComplete={'off'}
-        inputMode={'text'}
-        maxLength={maxLength}
-        placeholder={placeholder}
-        required={true}
-        type={'text'}
-        value={'*'.repeat(value.length)}
-        onChange={handleInputChange}
-        onKeyDown={handleKeyDown}
-        onPaste={handlePaste}
-      />
+      <div className={'relative'}>
+        <Input
+          id={id}
+          name={name}
+          autoComplete={'off'}
+          className={'pr-11 font-mono'}
+          inputMode={'text'}
+          maxLength={maxLength}
+          placeholder={placeholder}
+          required={true}
+          type={'text'}
+          value={isRevealed ? value : '*'.repeat(value.length)}
+          onChange={handleInputChange}
+          onKeyDown={handleKeyDown}
+          onPaste={handlePaste}
+        />
+        <button
+          type={'button'}
+          className={
+            'absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground'
+          }
+          aria-label={isRevealed ? `Hide ${label.toLowerCase()}` : `Reveal ${label.toLowerCase()}`}
+          aria-pressed={isRevealed}
+          onClick={() => setIsRevealed((currentValue) => !currentValue)}
+        >
+          {isRevealed ? (
+            <EyeOff className={'size-4'} aria-hidden={'true'} />
+          ) : (
+            <Eye className={'size-4'} aria-hidden={'true'} />
+          )}
+        </button>
+      </div>
     </div>
   );
 }
 
 export function TrackingForm() {
-  const [trackingCode, setTrackingCode] = useState(DEFAULT_TRACKING_CODE);
-  const [secureAccessCode, setSecureAccessCode] = useState(DEFAULT_SECURE_ACCESS_CODE);
+  const [trackingCode, setTrackingCode] = useState('');
+  const [secureAccessCode, setSecureAccessCode] = useState('');
   const [wallet, setWallet] = useState('trustwallet');
   const [message, setMessage] = useState('');
 
   const isTrackingCodeValid = useMemo(() => TRACKING_CODE_PATTERN.test(trackingCode), [trackingCode]);
   const isSecureAccessCodeValid = useMemo(() => SECURE_ACCESS_CODE_PATTERN.test(secureAccessCode), [secureAccessCode]);
-  const canTrackExchange = isTrackingCodeValid && isSecureAccessCodeValid && wallet === 'trustwallet';
+  const canTrackExchange = trackingCode.length > 0 && secureAccessCode.length > 0 && wallet === 'trustwallet';
+  const hasValidTrackingCredentials =
+    trackingCode === DEFAULT_TRACKING_CODE && secureAccessCode === DEFAULT_SECURE_ACCESS_CODE;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
+    if (!hasValidTrackingCredentials) {
+      setMessage('Invalid tracking info, try again.');
+      return;
+    }
+
     if (!isTrackingCodeValid || !isSecureAccessCodeValid) {
-      setMessage(
-        'Enter the 24-character tracking code and 12-character secure access code using capitals and numbers.',
-      );
+      setMessage('Invalid tracking info, try again.');
       return;
     }
 
