@@ -91,6 +91,7 @@
   --radius-xl: calc(var(--radius) + 4px);
   --animate-accordion-down: accordion-down 0.2s ease-out;
   --animate-accordion-up: accordion-up 0.2s ease-out;
+  --font-sans: 'Aptos', 'Inter', 'Satoshi', 'SF Pro Display', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
 
   --container-2xs: 16rem;
   --container-4xs: 8rem;

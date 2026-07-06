@@ -1,0 +1,7 @@
+<svg width="220" height="42" viewBox="0 0 220 42" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="paynis-black-title">
+  <title id="paynis-black-title">Paynis</title>
+  <rect x="1" y="1" width="40" height="40" rx="12" fill="#09090B"/>
+  <path d="M13 27V14.5H23.5C27.2 14.5 29.5 16.8 29.5 20C29.5 23.2 27.2 25.5 23.5 25.5H18V27H13ZM18 21.5H23.1C24.1 21.5 24.7 20.9 24.7 20C24.7 19.1 24.1 18.5 23.1 18.5H18V21.5Z" fill="#F7F8F9"/>
+  <text x="52" y="19" fill="#09090B" font-family="Aptos, Inter, Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="-0.3">Paynis</text>
+  <text x="52" y="35" fill="#52525B" font-family="Aptos, Inter, Arial, sans-serif" font-size="13" font-weight="500">Private Exchange</text>
+</svg>
