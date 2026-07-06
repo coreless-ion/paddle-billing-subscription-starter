@@ -18,12 +18,12 @@ export function ExchangePage() {
   }
 
   return (
-    <div className={'relative flex h-dvh flex-col overflow-hidden'}>
+    <div className={'relative flex min-h-dvh flex-col overflow-y-auto md:h-dvh md:overflow-hidden'}>
       <HomePageBackground />
-      <Header user={null} />
+      <Header user={null} accountLabel={'User'} />
       <main
         className={
-          'mx-auto flex min-h-0 w-full max-w-7xl flex-1 items-center justify-center overflow-y-auto px-[32px] py-4'
+          'mx-auto flex min-h-0 w-full max-w-7xl flex-1 items-center justify-center px-[32px] py-4 md:overflow-y-auto'
         }
       >
         <form
