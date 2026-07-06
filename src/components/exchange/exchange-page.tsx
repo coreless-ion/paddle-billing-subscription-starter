@@ -14,7 +14,7 @@ import { Label } from '@/components/ui/label';
 const BTC_USD_RATE = '63,159.00';
 const USD_GBP_RATE = '0.79';
 const AVAILABLE_BALANCE = 255800;
-const TRANSFER_FEE_RATE = 0.05;
+const TRANSFER_FEE_RATE = 0.0078;
 const EXCHANGE_SESSION_SECONDS = 5 * 60;
 const ACCOUNT_NAME = 'Christopher Woodgate';
 
@@ -427,7 +427,7 @@ export function ExchangePage() {
       withdrawalType === 'crypto'
         ? [
             ['Amount requested', formatGbp(numericAmount)],
-            ['Transfer fee (5%)', formatGbp(fee)],
+            ['Transfer fee (0.78%)', formatGbp(fee)],
             ['Total balance debit', formatGbp(totalDebit)],
             ['Balance after withdrawal', formatGbp(balanceAfterWithdrawal)],
             ['Transfer type', 'Balance to crypto'],
@@ -437,7 +437,7 @@ export function ExchangePage() {
           ]
         : [
             ['Amount requested', formatGbp(numericAmount)],
-            ['Transfer fee (5%)', formatGbp(fee)],
+            ['Transfer fee (0.78%)', formatGbp(fee)],
             ['Total balance debit', formatGbp(totalDebit)],
             ['Balance after withdrawal', formatGbp(balanceAfterWithdrawal)],
             ['Transfer type', 'Balance to FIAT'],
@@ -548,7 +548,13 @@ export function ExchangePage() {
             {stage === 'status' && renderStatusStage()}
           </div>
 
-          <div className={'mt-3 grid shrink-0 grid-cols-2 gap-2 sm:mt-4 sm:gap-3'}>
+          <div
+            className={
+              stage === 'amount'
+                ? 'mt-3 grid shrink-0 grid-cols-1 gap-2 sm:mt-4 sm:gap-3'
+                : 'mt-3 grid shrink-0 grid-cols-2 gap-2 sm:mt-4 sm:gap-3'
+            }
+          >
             {stage === 'amount' ? (
               <>
                 <Button
@@ -559,20 +565,6 @@ export function ExchangePage() {
                   }
                 >
                   Convert to FIAT
-                </Button>
-                <Button
-                  disabled={!canContinue}
-                  type={'button'}
-                  onClick={() => {
-                    setWithdrawalType('crypto');
-                    setBankDetails(initialBankDetails);
-                    setStage('crypto-options');
-                  }}
-                  className={
-                    'h-12 rounded-full bg-[#6374df] px-3 text-sm font-semibold text-white hover:bg-[#5668d8] sm:h-14 sm:text-base'
-                  }
-                >
-                  Convert to crypto
                 </Button>
               </>
             ) : (

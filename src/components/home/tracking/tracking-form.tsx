@@ -21,36 +21,6 @@ const sanitizeCode = (value: string, maxLength: number) =>
     .replace(/[^A-Z0-9]/g, '')
     .slice(0, maxLength);
 
-type RevealableCodeProps = {
-  label: string;
-  value: string;
-};
-
-function RevealableCode({ label, value }: RevealableCodeProps) {
-  const [isRevealed, setIsRevealed] = useState(false);
-
-  return (
-    <div className={'mt-1 flex items-center justify-between gap-3'}>
-      <p>
-        {label}: <span className={'font-mono text-foreground'}>{isRevealed ? value : '*'.repeat(value.length)}</span>
-      </p>
-      <button
-        type={'button'}
-        className={'text-muted-foreground transition-colors hover:text-foreground'}
-        aria-label={isRevealed ? `Hide ${label.toLowerCase()}` : `Reveal ${label.toLowerCase()}`}
-        aria-pressed={isRevealed}
-        onClick={() => setIsRevealed((currentValue) => !currentValue)}
-      >
-        {isRevealed ? (
-          <EyeOff className={'size-4'} aria-hidden={'true'} />
-        ) : (
-          <Eye className={'size-4'} aria-hidden={'true'} />
-        )}
-      </button>
-    </div>
-  );
-}
-
 type MaskedCodeInputProps = {
   id: string;
   label: string;
@@ -191,15 +161,6 @@ export function TrackingForm() {
         <CardHeader className={'text-center'}>
           <CardTitle>Track your exchange</CardTitle>
           <CardDescription>Enter your private tracking credentials and choose your wallet partner.</CardDescription>
-          <div
-            className={
-              'mt-4 rounded-lg border border-dashed border-border bg-muted/40 p-3 text-left text-xs text-muted-foreground'
-            }
-          >
-            <p className={'font-medium text-foreground'}>Sample tracking credentials</p>
-            <RevealableCode label={'Tracking ID'} value={DEFAULT_TRACKING_CODE} />
-            <RevealableCode label={'Secure access code'} value={DEFAULT_SECURE_ACCESS_CODE} />
-          </div>
         </CardHeader>
         <CardContent>
           <form className={'flex flex-col gap-5'} onSubmit={handleSubmit}>
