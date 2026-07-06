@@ -61,6 +61,8 @@ const formatGbp = (amount: number) =>
     style: 'currency',
   }).format(amount);
 
+const textInputClass = 'bg-white text-black placeholder:text-black/40';
+
 export function ExchangePage() {
   const [stage, setStage] = useState<WithdrawalStage>('amount');
   const [withdrawalType, setWithdrawalType] = useState<WithdrawalType>(null);
@@ -174,7 +176,7 @@ export function ExchangePage() {
                 readOnly={true}
                 value={formatGbp(AVAILABLE_BALANCE)}
                 className={
-                  'mt-1 border-0 bg-transparent p-0 text-4xl font-semibold tracking-[-1px] text-black shadow-none focus-visible:ring-0 sm:text-5xl'
+                  'mt-1 border-0 bg-white p-0 text-4xl font-semibold tracking-[-1px] text-black shadow-none focus-visible:ring-0 sm:text-5xl'
                 }
               />
             </div>
@@ -199,7 +201,7 @@ export function ExchangePage() {
                 type={'number'}
                 value={withdrawAmount}
                 className={
-                  'mt-1 border-0 bg-transparent p-0 text-4xl font-semibold tracking-[-1px] text-black shadow-none placeholder:text-black/30 focus-visible:ring-0 sm:text-5xl'
+                  'mt-1 border-0 bg-white p-0 text-4xl font-semibold tracking-[-1px] text-black shadow-none placeholder:text-black/30 focus-visible:ring-0 sm:text-5xl'
                 }
               />
             </div>
@@ -238,12 +240,13 @@ export function ExchangePage() {
         <div className={'mt-4 grid gap-3'}>
           <div className={'grid gap-2'}>
             <Label htmlFor={'account-name'}>Account holder</Label>
-            <Input id={'account-name'} readOnly={true} value={ACCOUNT_NAME} />
+            <Input className={textInputClass} id={'account-name'} readOnly={true} value={ACCOUNT_NAME} />
           </div>
           <div className={'grid gap-3 sm:grid-cols-2'}>
             <div className={'grid gap-2'}>
               <Label htmlFor={'country'}>Country</Label>
               <Input
+                className={textInputClass}
                 id={'country'}
                 onChange={handleBankDetailChange('country')}
                 required={true}
@@ -253,6 +256,7 @@ export function ExchangePage() {
             <div className={'grid gap-2'}>
               <Label htmlFor={'bank-name'}>Bank name</Label>
               <Input
+                className={textInputClass}
                 id={'bank-name'}
                 onChange={handleBankDetailChange('bankName')}
                 required={true}
@@ -281,6 +285,7 @@ export function ExchangePage() {
             <div className={'grid gap-2'}>
               <Label htmlFor={'swift-code'}>SWIFT code</Label>
               <Input
+                className={textInputClass}
                 id={'swift-code'}
                 onChange={handleBankDetailChange('swiftCode')}
                 required={true}
@@ -290,6 +295,7 @@ export function ExchangePage() {
             <div className={'grid gap-2'}>
               <Label htmlFor={'account-number'}>Account number</Label>
               <Input
+                className={textInputClass}
                 id={'account-number'}
                 onChange={handleBankDetailChange('accountNumber')}
                 required={true}
@@ -299,11 +305,18 @@ export function ExchangePage() {
           </div>
           <div className={'grid gap-2'}>
             <Label htmlFor={'iban'}>IBAN / routing reference</Label>
-            <Input id={'iban'} onChange={handleBankDetailChange('iban')} required={true} value={bankDetails.iban} />
+            <Input
+              className={textInputClass}
+              id={'iban'}
+              onChange={handleBankDetailChange('iban')}
+              required={true}
+              value={bankDetails.iban}
+            />
           </div>
           <div className={'grid gap-2'}>
             <Label htmlFor={'bank-address'}>Bank address</Label>
             <Input
+              className={textInputClass}
               id={'bank-address'}
               onChange={handleBankDetailChange('bankAddress')}
               required={true}
@@ -366,6 +379,7 @@ export function ExchangePage() {
         <div className={'mt-5 grid gap-2'}>
           <Label htmlFor={'wallet-address'}>Wallet address</Label>
           <Input
+            className={textInputClass}
             id={'wallet-address'}
             onChange={(event) => setWalletAddress(event.target.value)}
             placeholder={'Paste wallet address'}
@@ -492,19 +506,22 @@ export function ExchangePage() {
       >
         <form
           className={
-            'w-full max-w-[560px] rounded-[28px] border border-white/10 bg-white p-4 text-black shadow-[0_24px_80px_rgba(0,0,0,0.18)] sm:p-5'
+            'flex w-full max-w-[560px] flex-col overflow-hidden rounded-[28px] border border-white/10 bg-white p-4 text-black shadow-[0_24px_80px_rgba(0,0,0,0.18)] sm:p-5'
           }
           onSubmit={handleSubmit}
+          style={{ height: 'min(620px, calc(100dvh - 150px))' }}
         >
-          {stage === 'amount' && renderAmountStage()}
-          {stage === 'bank' && renderBankStage()}
-          {stage === 'bank-transfer' && renderBankTransferStage()}
-          {stage === 'crypto-options' && renderCryptoOptionsStage()}
-          {stage === 'wallet' && renderWalletStage()}
-          {stage === 'confirm' && renderConfirmStage()}
-          {stage === 'status' && renderStatusStage()}
+          <div className={'min-h-0 flex-1 overflow-y-auto pr-1'}>
+            {stage === 'amount' && renderAmountStage()}
+            {stage === 'bank' && renderBankStage()}
+            {stage === 'bank-transfer' && renderBankTransferStage()}
+            {stage === 'crypto-options' && renderCryptoOptionsStage()}
+            {stage === 'wallet' && renderWalletStage()}
+            {stage === 'confirm' && renderConfirmStage()}
+            {stage === 'status' && renderStatusStage()}
+          </div>
 
-          <div className={'mt-5 grid gap-3 sm:grid-cols-2'}>
+          <div className={'mt-4 grid shrink-0 gap-3 sm:grid-cols-2'}>
             {stage === 'amount' ? (
               <>
                 <Button
@@ -551,7 +568,7 @@ export function ExchangePage() {
             )}
           </div>
 
-          <p className={'mt-4 text-sm leading-6 text-[#52565f]'}>
+          <p className={'mt-3 shrink-0 text-sm leading-6 text-[#52565f]'}>
             Fees are included. See the{' '}
             <Link className={'font-medium text-black underline underline-offset-4'} href={'/terms'}>
               terms
