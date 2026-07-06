@@ -20,19 +20,6 @@ export async function login(data: FormData) {
   redirect('/');
 }
 
-export async function signInWithGithub() {
-  const supabase = await createClient();
-  const { data } = await supabase.auth.signInWithOAuth({
-    provider: 'github',
-    options: {
-      redirectTo: `https://paynis.com/auth/callback`,
-    },
-  });
-  if (data.url) {
-    redirect(data.url);
-  }
-}
-
 export async function loginAnonymously() {
   const supabase = await createClient();
   const { error: signInError } = await supabase.auth.signInAnonymously();

@@ -28,17 +28,19 @@ export function LegalPageShell({ title, updatedAt, children }: LegalPageShellPro
           Back home
         </Link>
       </header>
-      <main className="mx-auto max-w-4xl px-8 py-16 text-primary">
-        <div
-          className={
-            'mb-8 inline-flex items-center rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm text-muted-foreground shadow-[0_0_40px_rgba(117,173,255,0.08)] backdrop-blur'
-          }
-        >
-          Paynis legal
-        </div>
-        <h1 className="text-4xl font-medium tracking-[-0.8px] md:text-5xl">{title}</h1>
-        <p className="mt-4 text-muted-foreground">Last updated: {updatedAt}</p>
-        <div className="mt-10 space-y-6 text-base leading-7 text-muted-foreground">{children}</div>
+      <main className="mx-auto max-w-5xl px-4 py-10 text-primary sm:px-8 sm:py-16">
+        <article className="rounded-[28px] border border-white/10 bg-[#091111]/90 p-6 shadow-[0_24px_120px_rgba(0,0,0,0.55)] backdrop-blur-2xl sm:p-10 md:p-12">
+          <div
+            className={
+              'mb-8 inline-flex items-center rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm text-muted-foreground shadow-[0_0_40px_rgba(117,173,255,0.08)] backdrop-blur'
+            }
+          >
+            Paynis legal
+          </div>
+          <h1 className="text-4xl font-medium tracking-[-0.8px] md:text-5xl">{title}</h1>
+          <p className="mt-4 text-muted-foreground">Last updated: {updatedAt}</p>
+          <div className="mt-10 space-y-8 text-base leading-7 text-primary/80">{children}</div>
+        </article>
       </main>
       <Footer />
     </>
