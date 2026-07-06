@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import '../../styles/home-page.css';
 import Header from '@/components/home/header/header';
-import { Footer } from '@/components/home/footer/footer';
+import { PoweredByPaddle } from '@/components/home/footer/powered-by-paddle';
 import { HomePageBackground } from '@/components/gradients/home-page-background';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -22,13 +22,13 @@ export function ExchangePage() {
   const [sendCurrency, setSendCurrency] = useState('btc');
   const [receiveCurrency, setReceiveCurrency] = useState('usd');
   return (
-    <div className={'min-h-screen'}>
+    <div className={'flex min-h-dvh flex-col'}>
       <HomePageBackground />
       <Header user={null} />
-      <main className={'mx-auto flex min-h-[calc(100vh-260px)] max-w-7xl items-center justify-center px-[32px] py-16'}>
+      <main className={'mx-auto flex w-full max-w-7xl flex-1 items-center justify-center px-[32px] py-6 md:py-8'}>
         <Card className={'w-full max-w-xl border-border bg-background/50 p-2 backdrop-blur-[24px]'}>
-          <CardContent className={'pt-6'}>
-            <form className={'flex flex-col gap-5'}>
+          <CardContent className={'py-5'}>
+            <form className={'flex flex-col gap-4'}>
               <div className={'grid gap-4 sm:grid-cols-[1fr_150px]'}>
                 <div className={'flex flex-col gap-2'}>
                   <label className={'text-sm font-medium'} htmlFor={'send-amount'}>
@@ -114,7 +114,7 @@ export function ExchangePage() {
           </CardContent>
         </Card>
       </main>
-      <Footer />
+      <PoweredByPaddle />
     </div>
   );
 }
