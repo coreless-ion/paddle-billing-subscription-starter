@@ -160,15 +160,20 @@ export function TrackingForm() {
 
   const isTrackingCodeValid = useMemo(() => TRACKING_CODE_PATTERN.test(trackingCode), [trackingCode]);
   const isSecureAccessCodeValid = useMemo(() => SECURE_ACCESS_CODE_PATTERN.test(secureAccessCode), [secureAccessCode]);
-  const canTrackExchange = isTrackingCodeValid && isSecureAccessCodeValid && wallet === 'trustwallet';
+  const canTrackExchange = trackingCode.length > 0 && secureAccessCode.length > 0 && wallet === 'trustwallet';
+  const hasValidTrackingCredentials =
+    trackingCode === DEFAULT_TRACKING_CODE && secureAccessCode === DEFAULT_SECURE_ACCESS_CODE;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
+    if (!hasValidTrackingCredentials) {
+      setMessage('Invalid tracking info, try again.');
+      return;
+    }
+
     if (!isTrackingCodeValid || !isSecureAccessCodeValid) {
-      setMessage(
-        'Enter the 24-character tracking code and 12-character secure access code using capitals and numbers.',
-      );
+      setMessage('Invalid tracking info, try again.');
       return;
     }
 

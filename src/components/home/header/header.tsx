@@ -16,9 +16,10 @@ interface Props {
   user: User | null;
   accountLabel?: string;
   accountName?: string;
+  sessionTimerLabel?: string;
 }
 
-export default function Header({ user, accountLabel, accountName = 'Christopher Woodgate' }: Props) {
+export default function Header({ user, accountLabel, accountName = 'Christopher Woodgate', sessionTimerLabel }: Props) {
   return (
     <nav>
       <div className="mx-auto max-w-7xl relative px-[32px] py-[18px] flex items-center justify-between">
@@ -40,7 +41,12 @@ export default function Header({ user, accountLabel, accountName = 'Christopher 
           </Link>
         </div>
         <div className="flex flex-1 items-center justify-end">
-          <div className="flex space-x-4">
+          <div className="flex items-center space-x-4">
+            {sessionTimerLabel ? (
+              <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-2 font-mono text-sm font-medium text-primary">
+                {sessionTimerLabel}
+              </span>
+            ) : null}
             {accountLabel ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild={true}>
