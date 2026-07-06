@@ -14,10 +14,10 @@ export default function Header({ user }: Props) {
         <div className="flex flex-1 items-center justify-start">
           <Link className="flex items-center" href={'/'}>
             <Image
-              className="w-auto block"
+              className="block h-10 w-10"
               src="/whitelogo.svg"
-              width={131}
-              height={28}
+              width={40}
+              height={40}
               alt="Paynis Private Exchange"
             />
           </Link>
