@@ -3,34 +3,60 @@ import { User } from '@supabase/supabase-js';
 import Image from 'next/image';
 import { CircleUserRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 interface Props {
   user: User | null;
   accountLabel?: string;
+  accountName?: string;
 }
 
-export default function Header({ user, accountLabel }: Props) {
+export default function Header({ user, accountLabel, accountName = 'Christopher Woodgate' }: Props) {
   return (
     <nav>
       <div className="mx-auto max-w-7xl relative px-[32px] py-[18px] flex items-center justify-between">
         <div className="flex flex-1 items-center justify-start">
-          <Link className="flex items-center" href={'/'}>
+          <Link className="flex items-center gap-2" href={'/'}>
             <Image
-              className="block h-10 w-10"
+              className="block h-10 w-10 shrink-0"
               src="/whitelogo.svg"
               width={40}
               height={40}
               alt="Paynis Private Exchange"
             />
+            <span className="flex flex-col leading-none text-primary">
+              <span className="text-xl font-semibold tracking-[-0.02em]">Paynis</span>
+              <span className="mt-1 text-[11px] font-medium uppercase tracking-[0.12em] text-primary/70">
+                Private Exchange
+              </span>
+            </span>
           </Link>
         </div>
         <div className="flex flex-1 items-center justify-end">
           <div className="flex space-x-4">
             {accountLabel ? (
-              <Button variant={'secondary'} className={'gap-2'}>
-                <CircleUserRound className={'h-4 w-4'} />
-                {accountLabel}
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild={true}>
+                  <Button variant={'secondary'} className={'gap-2'}>
+                    <CircleUserRound className={'h-4 w-4'} />
+                    {accountLabel}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align={'end'} className={'min-w-[220px] border-white/10 bg-[#182222] text-white'}>
+                  <DropdownMenuLabel className={'font-medium'}>{accountName}</DropdownMenuLabel>
+                  <DropdownMenuSeparator className={'bg-white/10'} />
+                  <DropdownMenuItem asChild={true} className={'cursor-pointer focus:bg-white/10 focus:text-white'}>
+                    <Link href={'/'}>Logout</Link>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             ) : user?.id ? (
               <Button variant={'secondary'} asChild={true}>
                 <Link href={'/dashboard'}>Dashboard</Link>
