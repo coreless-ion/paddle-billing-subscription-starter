@@ -165,9 +165,9 @@ export function ExchangePage() {
     return (
       <>
         <div className={'overflow-hidden rounded-[24px] border border-[#d6d6d6]'}>
-          <div className={'flex items-center justify-between gap-4 p-5 sm:p-6'}>
+          <div className={'flex items-center justify-between gap-3 p-4 sm:gap-4 sm:p-6'}>
             <div className={'min-w-0 flex-1'}>
-              <label className={'text-base text-[#52565f]'} htmlFor={'gbp-balance'}>
+              <label className={'text-sm text-[#52565f] sm:text-base'} htmlFor={'gbp-balance'}>
                 Balance
               </label>
               <Input
@@ -176,19 +176,19 @@ export function ExchangePage() {
                 readOnly={true}
                 value={formatGbp(AVAILABLE_BALANCE)}
                 className={
-                  'mt-1 border-0 bg-white p-0 text-4xl font-semibold tracking-[-1px] text-black shadow-none focus-visible:ring-0 sm:text-5xl'
+                  'mt-1 border-0 bg-white p-0 text-3xl font-semibold tracking-[-1px] text-black shadow-none focus-visible:ring-0 sm:text-5xl'
                 }
               />
             </div>
-            <div className={'text-right'}>
-              <p className={'text-3xl font-semibold tracking-[-0.5px]'}>GBP</p>
-              <p className={'mt-1 text-sm text-[#52565f]'}>User balance</p>
+            <div className={'shrink-0 text-right'}>
+              <p className={'text-2xl font-semibold tracking-[-0.5px] sm:text-3xl'}>GBP</p>
+              <p className={'mt-1 text-xs text-[#52565f] sm:text-sm'}>User balance</p>
             </div>
           </div>
           <div className={'border-t border-[#d6d6d6]'} />
-          <div className={'flex items-center justify-between gap-4 p-5 sm:p-6'}>
+          <div className={'flex items-center justify-between gap-3 p-4 sm:gap-4 sm:p-6'}>
             <div className={'min-w-0 flex-1'}>
-              <label className={'text-base text-[#52565f]'} htmlFor={'withdraw-amount'}>
+              <label className={'text-sm text-[#52565f] sm:text-base'} htmlFor={'withdraw-amount'}>
                 Withdraw
               </label>
               <Input
@@ -201,13 +201,13 @@ export function ExchangePage() {
                 type={'number'}
                 value={withdrawAmount}
                 className={
-                  'mt-1 border-0 bg-white p-0 text-4xl font-semibold tracking-[-1px] text-black shadow-none placeholder:text-black/30 focus-visible:ring-0 sm:text-5xl'
+                  'mt-1 border-0 bg-white p-0 text-3xl font-semibold tracking-[-1px] text-black shadow-none placeholder:text-black/30 focus-visible:ring-0 sm:text-5xl'
                 }
               />
             </div>
-            <div className={'text-right'}>
-              <p className={'text-3xl font-semibold tracking-[-0.5px]'}>GBP</p>
-              <p className={'mt-1 text-sm text-[#52565f]'}>Amount</p>
+            <div className={'shrink-0 text-right'}>
+              <p className={'text-2xl font-semibold tracking-[-0.5px] sm:text-3xl'}>GBP</p>
+              <p className={'mt-1 text-xs text-[#52565f] sm:text-sm'}>Amount</p>
             </div>
           </div>
         </div>
@@ -498,11 +498,15 @@ export function ExchangePage() {
   return (
     <div className={'relative flex h-dvh flex-col overflow-hidden'}>
       <HomePageBackground />
-      <Header user={null} accountLabel={'User'} />
-      <main className={'mx-auto flex min-h-0 w-full max-w-7xl flex-1 items-center justify-center px-[32px] py-4'}>
+      <Header user={null} accountLabel={'User: 890289'} accountName={'Christopher Woodgate'} />
+      <main
+        className={
+          'mx-auto flex min-h-0 w-full max-w-7xl flex-1 items-center justify-center px-4 py-3 sm:px-[32px] sm:py-4'
+        }
+      >
         <form
           className={
-            'flex w-full max-w-[560px] flex-col overflow-hidden rounded-[28px] border border-white/10 bg-white p-4 text-black shadow-[0_24px_80px_rgba(0,0,0,0.18)] sm:p-5'
+            'flex w-full max-w-[560px] flex-col overflow-hidden rounded-[24px] border border-[#182222] bg-white p-3 text-black shadow-[0_24px_80px_rgba(0,0,0,0.18)] sm:rounded-[28px] sm:p-5'
           }
           onSubmit={handleSubmit}
           style={{ height: '100%', maxHeight: '560px' }}
@@ -517,13 +521,15 @@ export function ExchangePage() {
             {stage === 'status' && renderStatusStage()}
           </div>
 
-          <div className={'mt-4 grid shrink-0 gap-3 sm:grid-cols-2'}>
+          <div className={'mt-3 grid shrink-0 grid-cols-2 gap-2 sm:mt-4 sm:gap-3'}>
             {stage === 'amount' ? (
               <>
                 <Button
                   disabled={!canContinue}
                   type={'submit'}
-                  className={'h-14 rounded-full bg-black text-base font-semibold text-white hover:bg-black/90'}
+                  className={
+                    'h-12 rounded-full bg-black px-3 text-sm font-semibold text-white hover:bg-black/90 sm:h-14 sm:text-base'
+                  }
                 >
                   Convert to FIAT
                 </Button>
@@ -535,7 +541,9 @@ export function ExchangePage() {
                     setBankDetails(initialBankDetails);
                     setStage('crypto-options');
                   }}
-                  className={'h-14 rounded-full bg-[#6374df] text-base font-semibold text-white hover:bg-[#5668d8]'}
+                  className={
+                    'h-12 rounded-full bg-[#6374df] px-3 text-sm font-semibold text-white hover:bg-[#5668d8] sm:h-14 sm:text-base'
+                  }
                 >
                   Convert to crypto
                 </Button>
@@ -545,14 +553,18 @@ export function ExchangePage() {
                 <Button
                   type={'button'}
                   onClick={handleBackOrCancel}
-                  className={'h-14 rounded-full bg-black text-base font-semibold text-white hover:bg-black/90'}
+                  className={
+                    'h-12 rounded-full bg-black px-3 text-sm font-semibold text-white hover:bg-black/90 sm:h-14 sm:text-base'
+                  }
                 >
                   {stage === 'status' ? 'Cancel' : 'Back'}
                 </Button>
                 <Button
                   disabled={!canContinue}
                   type={stage === 'status' ? 'button' : 'submit'}
-                  className={'h-14 rounded-full bg-[#6374df] text-base font-semibold text-white hover:bg-[#5668d8]'}
+                  className={
+                    'h-12 rounded-full bg-[#6374df] px-3 text-sm font-semibold text-white hover:bg-[#5668d8] sm:h-14 sm:text-base'
+                  }
                 >
                   {stage === 'bank' || stage === 'bank-transfer' || stage === 'crypto-options' || stage === 'wallet'
                     ? 'Next'
@@ -564,7 +576,7 @@ export function ExchangePage() {
             )}
           </div>
 
-          <p className={'mt-3 shrink-0 text-sm leading-6 text-[#52565f]'}>
+          <p className={'mt-2 shrink-0 text-xs leading-5 text-[#52565f] sm:mt-3 sm:text-sm sm:leading-6'}>
             Fees are included. See the{' '}
             <Link className={'font-medium text-black underline underline-offset-4'} href={'/terms'}>
               terms
