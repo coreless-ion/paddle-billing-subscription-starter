@@ -1,6 +1,7 @@
 'use client';
 
 import { ChangeEvent, ClipboardEvent, FormEvent, KeyboardEvent, useMemo, useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -20,6 +21,36 @@ const sanitizeCode = (value: string, maxLength: number) =>
     .replace(/[^A-Z0-9]/g, '')
     .slice(0, maxLength);
 
+type RevealableCodeProps = {
+  label: string;
+  value: string;
+};
+
+function RevealableCode({ label, value }: RevealableCodeProps) {
+  const [isRevealed, setIsRevealed] = useState(false);
+
+  return (
+    <div className={'mt-1 flex items-center justify-between gap-3'}>
+      <p>
+        {label}: <span className={'font-mono text-foreground'}>{isRevealed ? value : '*'.repeat(value.length)}</span>
+      </p>
+      <button
+        type={'button'}
+        className={'text-muted-foreground transition-colors hover:text-foreground'}
+        aria-label={isRevealed ? `Hide ${label.toLowerCase()}` : `Reveal ${label.toLowerCase()}`}
+        aria-pressed={isRevealed}
+        onClick={() => setIsRevealed((currentValue) => !currentValue)}
+      >
+        {isRevealed ? (
+          <EyeOff className={'size-4'} aria-hidden={'true'} />
+        ) : (
+          <Eye className={'size-4'} aria-hidden={'true'} />
+        )}
+      </button>
+    </div>
+  );
+}
+
 type MaskedCodeInputProps = {
   id: string;
   label: string;
@@ -31,6 +62,7 @@ type MaskedCodeInputProps = {
 };
 
 function MaskedCodeInput({ id, label, maxLength, name, onChange, placeholder, value }: MaskedCodeInputProps) {
+  const [isRevealed, setIsRevealed] = useState(false);
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.metaKey || event.ctrlKey || event.altKey || event.key === 'Tab') {
       return;
@@ -62,6 +94,11 @@ function MaskedCodeInput({ id, label, maxLength, name, onChange, placeholder, va
       return;
     }
 
+    if (isRevealed) {
+      onChange(sanitizeCode(rawValue, maxLength));
+      return;
+    }
+
     const typedCharacters = rawValue.replace(/\*/g, '');
 
     if (typedCharacters) {
@@ -79,27 +116,45 @@ function MaskedCodeInput({ id, label, maxLength, name, onChange, placeholder, va
       <label className={'text-sm font-medium'} htmlFor={id}>
         {label}
       </label>
-      <Input
-        id={id}
-        name={name}
-        autoComplete={'off'}
-        inputMode={'text'}
-        maxLength={maxLength}
-        placeholder={placeholder}
-        required={true}
-        type={'text'}
-        value={'*'.repeat(value.length)}
-        onChange={handleInputChange}
-        onKeyDown={handleKeyDown}
-        onPaste={handlePaste}
-      />
+      <div className={'relative'}>
+        <Input
+          id={id}
+          name={name}
+          autoComplete={'off'}
+          className={'pr-11 font-mono'}
+          inputMode={'text'}
+          maxLength={maxLength}
+          placeholder={placeholder}
+          required={true}
+          type={'text'}
+          value={isRevealed ? value : '*'.repeat(value.length)}
+          onChange={handleInputChange}
+          onKeyDown={handleKeyDown}
+          onPaste={handlePaste}
+        />
+        <button
+          type={'button'}
+          className={
+            'absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground'
+          }
+          aria-label={isRevealed ? `Hide ${label.toLowerCase()}` : `Reveal ${label.toLowerCase()}`}
+          aria-pressed={isRevealed}
+          onClick={() => setIsRevealed((currentValue) => !currentValue)}
+        >
+          {isRevealed ? (
+            <EyeOff className={'size-4'} aria-hidden={'true'} />
+          ) : (
+            <Eye className={'size-4'} aria-hidden={'true'} />
+          )}
+        </button>
+      </div>
     </div>
   );
 }
 
 export function TrackingForm() {
-  const [trackingCode, setTrackingCode] = useState(DEFAULT_TRACKING_CODE);
-  const [secureAccessCode, setSecureAccessCode] = useState(DEFAULT_SECURE_ACCESS_CODE);
+  const [trackingCode, setTrackingCode] = useState('');
+  const [secureAccessCode, setSecureAccessCode] = useState('');
   const [wallet, setWallet] = useState('trustwallet');
   const [message, setMessage] = useState('');
 
@@ -131,6 +186,15 @@ export function TrackingForm() {
         <CardHeader className={'text-center'}>
           <CardTitle>Track your exchange</CardTitle>
           <CardDescription>Enter your private tracking credentials and choose your wallet partner.</CardDescription>
+          <div
+            className={
+              'mt-4 rounded-lg border border-dashed border-border bg-muted/40 p-3 text-left text-xs text-muted-foreground'
+            }
+          >
+            <p className={'font-medium text-foreground'}>Sample tracking credentials</p>
+            <RevealableCode label={'Tracking ID'} value={DEFAULT_TRACKING_CODE} />
+            <RevealableCode label={'Secure access code'} value={DEFAULT_SECURE_ACCESS_CODE} />
+          </div>
         </CardHeader>
         <CardContent>
           <form className={'flex flex-col gap-5'} onSubmit={handleSubmit}>

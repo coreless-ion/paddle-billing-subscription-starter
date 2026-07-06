@@ -12,7 +12,7 @@ import { Label } from '@/components/ui/label';
 
 const BTC_USD_RATE = '63,159.00';
 const USD_GBP_RATE = '0.79';
-const AVAILABLE_BALANCE = 24580;
+const AVAILABLE_BALANCE = 255800;
 const TRANSFER_FEE_RATE = 0.05;
 const ACCOUNT_NAME = 'Adam Smith';
 
