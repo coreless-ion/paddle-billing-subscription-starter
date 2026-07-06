@@ -108,6 +108,8 @@ export function ExchangePage() {
 
     if (stage === 'amount' && canContinue) {
       setWithdrawalType('fiat');
+      setSelectedCrypto('');
+      setWalletAddress('');
       setStage('bank');
       return;
     }
@@ -127,6 +129,11 @@ export function ExchangePage() {
     }
   }
 
+  function resetOptionStage() {
+    setStage('amount');
+    setWithdrawalType(null);
+  }
+
   function handleBackOrCancel() {
     if (stage === 'status') {
       setStage('amount');
@@ -138,26 +145,7 @@ export function ExchangePage() {
       return;
     }
 
-    if (stage === 'confirm') {
-      setStage(withdrawalType === 'crypto' ? 'wallet' : 'bank');
-      return;
-    }
-
-    if (stage === 'wallet') {
-      setStage('crypto-options');
-      return;
-    }
-
-    if (stage === 'crypto-options') {
-      setStage('amount');
-      setWithdrawalType(null);
-      return;
-    }
-
-    if (stage === 'bank') {
-      setStage('amount');
-      setWithdrawalType(null);
-    }
+    resetOptionStage();
   }
 
   function renderAmountStage() {
@@ -308,13 +296,13 @@ export function ExchangePage() {
         <p className={'mt-2 text-sm leading-6 text-[#52565f]'}>
           Choose the asset and network you want to receive for this temporary balance-to-crypto withdrawal.
         </p>
-        <div className={'mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3'}>
+        <div className={'mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3'}>
           {cryptoOptions.map((option) => (
             <label
               className={
                 selectedCrypto === option.symbol
-                  ? 'cursor-pointer rounded-[18px] border border-[#6374df] bg-[#eef1ff] p-4 text-black'
-                  : 'cursor-pointer rounded-[18px] border border-[#d6d6d6] p-4 text-black hover:border-[#6374df]'
+                  ? 'cursor-pointer rounded-[16px] border border-[#6374df] bg-[#eef1ff] p-3 text-black'
+                  : 'cursor-pointer rounded-[16px] border border-[#d6d6d6] p-3 text-black hover:border-[#6374df]'
               }
               htmlFor={`crypto-${option.symbol}`}
               key={option.symbol}
@@ -328,9 +316,9 @@ export function ExchangePage() {
                 type={'radio'}
                 value={option.symbol}
               />
-              <span className={'block text-lg font-semibold'}>{option.symbol}</span>
-              <span className={'mt-1 block text-sm text-[#52565f]'}>{option.name}</span>
-              <span className={'mt-2 block text-xs font-medium uppercase tracking-[0.12em] text-[#6374df]'}>
+              <span className={'block text-base font-semibold'}>{option.symbol}</span>
+              <span className={'mt-0.5 block text-sm text-[#52565f]'}>{option.name}</span>
+              <span className={'mt-1 block text-xs font-medium uppercase tracking-[0.12em] text-[#6374df]'}>
                 {option.network}
               </span>
             </label>
@@ -477,12 +465,12 @@ export function ExchangePage() {
       <Header user={null} accountLabel={'User'} />
       <main
         className={
-          'mx-auto flex min-h-0 w-full max-w-7xl flex-1 items-center justify-center px-[32px] py-4 md:overflow-y-auto'
+          'mx-auto flex min-h-0 w-full max-w-7xl flex-1 items-center justify-center px-[32px] py-3 md:overflow-hidden'
         }
       >
         <form
           className={
-            'w-full max-w-[560px] overflow-hidden rounded-[28px] border border-white/10 bg-white p-4 text-black shadow-[0_24px_80px_rgba(0,0,0,0.18)] sm:p-5'
+            'w-full max-w-[680px] overflow-hidden rounded-[28px] border border-white/10 bg-white p-4 text-black shadow-[0_24px_80px_rgba(0,0,0,0.18)] sm:p-5'
           }
           onSubmit={handleSubmit}
         >
@@ -508,6 +496,7 @@ export function ExchangePage() {
                   type={'button'}
                   onClick={() => {
                     setWithdrawalType('crypto');
+                    setBankDetails(initialBankDetails);
                     setStage('crypto-options');
                   }}
                   className={'h-14 rounded-full bg-[#6374df] text-base font-semibold text-white hover:bg-[#5668d8]'}
