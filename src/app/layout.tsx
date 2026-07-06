@@ -6,9 +6,9 @@ import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://paynis.com'),
-  title: 'Paynis Private Exchange',
+  title: 'Paynis - Secure Private Exchange Platform',
   description:
-    'Paynis Private Exchange is a private platform for crypto exchanges to FIAT and FIAT to crypto, serving customers in 65+ countries.',
+    'Paynis is a secure private exchange platform for crypto-to-FIAT, FIAT-to-crypto, and crypto-to-crypto exchanges, serving customers in 65+ countries.',
 };
 
 export default function RootLayout({
