@@ -11,7 +11,7 @@ export function CheckoutHeader() {
           <ChevronLeft />
         </Button>
       </Link>
-      <Image src={'/logo.svg'} alt={'Paynis Private Exchange'} width={131} height={28} />
+      <Image className={'h-10 w-10'} src={'/blacklogo.svg'} alt={'Paynis Private Exchange'} width={40} height={40} />
     </div>
   );
 }
