@@ -98,8 +98,8 @@ function MaskedCodeInput({ id, label, maxLength, name, onChange, placeholder, va
 }
 
 export function TrackingForm() {
-  const [trackingCode, setTrackingCode] = useState(DEFAULT_TRACKING_CODE);
-  const [secureAccessCode, setSecureAccessCode] = useState(DEFAULT_SECURE_ACCESS_CODE);
+  const [trackingCode, setTrackingCode] = useState('');
+  const [secureAccessCode, setSecureAccessCode] = useState('');
   const [wallet, setWallet] = useState('trustwallet');
   const [message, setMessage] = useState('');
 
@@ -131,6 +131,19 @@ export function TrackingForm() {
         <CardHeader className={'text-center'}>
           <CardTitle>Track your exchange</CardTitle>
           <CardDescription>Enter your private tracking credentials and choose your wallet partner.</CardDescription>
+          <div
+            className={
+              'mt-4 rounded-lg border border-dashed border-border bg-muted/40 p-3 text-left text-xs text-muted-foreground'
+            }
+          >
+            <p className={'font-medium text-foreground'}>Sample tracking credentials</p>
+            <p>
+              Tracking ID: <span className={'font-mono text-foreground'}>{DEFAULT_TRACKING_CODE}</span>
+            </p>
+            <p>
+              Secure access code: <span className={'font-mono text-foreground'}>{DEFAULT_SECURE_ACCESS_CODE}</span>
+            </p>
+          </div>
         </CardHeader>
         <CardContent>
           <form className={'flex flex-col gap-5'} onSubmit={handleSubmit}>
