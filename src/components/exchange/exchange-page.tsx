@@ -496,12 +496,12 @@ export function ExchangePage() {
   }
 
   return (
-    <div className={'relative flex min-h-dvh flex-col overflow-y-auto md:h-dvh md:overflow-hidden'}>
+    <div className={'relative flex min-h-dvh flex-col overflow-y-auto'}>
       <HomePageBackground />
       <Header user={null} accountLabel={'User'} />
       <main
         className={
-          'mx-auto flex min-h-0 w-full max-w-7xl flex-1 items-center justify-center px-[32px] py-3 md:overflow-visible'
+          'mx-auto flex w-full max-w-7xl flex-1 items-center justify-center px-[32px] py-6 pb-12 md:py-8 md:pb-16'
         }
       >
         <form
@@ -509,7 +509,7 @@ export function ExchangePage() {
             'flex w-full max-w-[560px] flex-col overflow-hidden rounded-[28px] border border-white/10 bg-white p-4 text-black shadow-[0_24px_80px_rgba(0,0,0,0.18)] sm:p-5'
           }
           onSubmit={handleSubmit}
-          style={{ height: 'min(620px, calc(100dvh - 150px))' }}
+          style={{ height: 'min(560px, calc(100dvh - 220px))' }}
         >
           <div className={'min-h-0 flex-1 overflow-y-auto pr-1'}>
             {stage === 'amount' && renderAmountStage()}
