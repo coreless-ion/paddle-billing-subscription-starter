@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent } from 'react';
+import { ChangeEvent, FormEvent, useMemo, useState } from 'react';
 import Link from 'next/link';
 import '../../styles/home-page.css';
 import Header from '@/components/home/header/header';
@@ -8,105 +8,567 @@ import { PoweredByPaddle } from '@/components/home/footer/powered-by-paddle';
 import { HomePageBackground } from '@/components/gradients/home-page-background';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 const BTC_USD_RATE = '63,159.00';
 const USD_GBP_RATE = '0.79';
+const AVAILABLE_BALANCE = 24580;
+const TRANSFER_FEE_RATE = 0.05;
+const ACCOUNT_NAME = 'Adam Smith';
+
+type WithdrawalType = 'fiat' | 'crypto' | null;
+type WithdrawalStage = 'amount' | 'bank' | 'bank-transfer' | 'crypto-options' | 'wallet' | 'confirm' | 'status';
+
+type BankDetails = {
+  country: string;
+  bankName: string;
+  swiftCode: string;
+  accountNumber: string;
+  iban: string;
+  bankAddress: string;
+};
+
+type CryptoOption = {
+  symbol: string;
+  name: string;
+  network: string;
+};
+
+const initialBankDetails: BankDetails = {
+  country: '',
+  bankName: '',
+  swiftCode: '',
+  accountNumber: '',
+  iban: '',
+  bankAddress: '',
+};
+
+const cryptoOptions: CryptoOption[] = [
+  { symbol: 'BTC', name: 'Bitcoin', network: 'Bitcoin' },
+  { symbol: 'ETH', name: 'Ethereum', network: 'ERC-20' },
+  { symbol: 'USDT', name: 'Tether', network: 'TRC-20' },
+  { symbol: 'USDC', name: 'USD Coin', network: 'ERC-20' },
+  { symbol: 'BNB', name: 'BNB', network: 'BEP-20' },
+  { symbol: 'SOL', name: 'Solana', network: 'Solana' },
+  { symbol: 'XRP', name: 'XRP', network: 'XRP Ledger' },
+  { symbol: 'DOGE', name: 'Dogecoin', network: 'Dogecoin' },
+  { symbol: 'ADA', name: 'Cardano', network: 'Cardano' },
+];
+
+const formatGbp = (amount: number) =>
+  new Intl.NumberFormat('en-GB', {
+    currency: 'GBP',
+    style: 'currency',
+  }).format(amount);
+
+const textInputClass = 'bg-white text-black placeholder:text-black/40';
 
 export function ExchangePage() {
+  const [stage, setStage] = useState<WithdrawalStage>('amount');
+  const [withdrawalType, setWithdrawalType] = useState<WithdrawalType>(null);
+  const [withdrawAmount, setWithdrawAmount] = useState('');
+  const [bankDetails, setBankDetails] = useState<BankDetails>(initialBankDetails);
+  const [selectedCrypto, setSelectedCrypto] = useState('');
+  const [walletAddress, setWalletAddress] = useState('');
+
+  const numericAmount = Number(withdrawAmount) || 0;
+  const fee = numericAmount * TRANSFER_FEE_RATE;
+  const totalDebit = numericAmount + fee;
+  const balanceAfterWithdrawal = Math.max(AVAILABLE_BALANCE - totalDebit, 0);
+
+  const canContinue = useMemo(() => {
+    if (stage === 'amount') {
+      return numericAmount > 0 && numericAmount <= AVAILABLE_BALANCE;
+    }
+
+    if (stage === 'bank') {
+      return bankDetails.country.trim().length > 0 && bankDetails.bankName.trim().length > 0;
+    }
+
+    if (stage === 'bank-transfer') {
+      return [bankDetails.swiftCode, bankDetails.accountNumber, bankDetails.iban, bankDetails.bankAddress].every(
+        (value) => value.trim().length > 0,
+      );
+    }
+
+    if (stage === 'crypto-options') {
+      return selectedCrypto.trim().length > 0;
+    }
+
+    if (stage === 'wallet') {
+      return walletAddress.trim().length > 8;
+    }
+
+    return true;
+  }, [bankDetails, numericAmount, selectedCrypto, stage, walletAddress]);
+
+  function handleBankDetailChange(field: keyof BankDetails) {
+    return (event: ChangeEvent<HTMLInputElement>) => {
+      setBankDetails((currentDetails) => ({
+        ...currentDetails,
+        [field]: event.target.value,
+      }));
+    };
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    if (stage === 'amount' && canContinue) {
+      setWithdrawalType('fiat');
+      setSelectedCrypto('');
+      setWalletAddress('');
+      setStage('bank');
+      return;
+    }
+
+    if (stage === 'bank' && canContinue) {
+      setStage('bank-transfer');
+      return;
+    }
+
+    if ((stage === 'bank-transfer' || stage === 'wallet') && canContinue) {
+      setStage('confirm');
+      return;
+    }
+
+    if (stage === 'crypto-options' && canContinue) {
+      setStage('wallet');
+      return;
+    }
+
+    if (stage === 'confirm') {
+      setStage('status');
+    }
+  }
+
+  function resetOptionStage() {
+    setStage('amount');
+    setWithdrawalType(null);
+  }
+
+  function handleBackOrCancel() {
+    if (stage === 'status') {
+      setStage('amount');
+      setWithdrawalType(null);
+      setWithdrawAmount('');
+      setBankDetails(initialBankDetails);
+      setSelectedCrypto('');
+      setWalletAddress('');
+      return;
+    }
+
+    resetOptionStage();
+  }
+
+  function renderAmountStage() {
+    return (
+      <>
+        <div className={'overflow-hidden rounded-[24px] border border-[#d6d6d6]'}>
+          <div className={'flex items-center justify-between gap-4 p-5 sm:p-6'}>
+            <div className={'min-w-0 flex-1'}>
+              <label className={'text-base text-[#52565f]'} htmlFor={'gbp-balance'}>
+                Balance
+              </label>
+              <Input
+                id={'gbp-balance'}
+                name={'gbpBalance'}
+                readOnly={true}
+                value={formatGbp(AVAILABLE_BALANCE)}
+                className={
+                  'mt-1 border-0 bg-white p-0 text-4xl font-semibold tracking-[-1px] text-black shadow-none focus-visible:ring-0 sm:text-5xl'
+                }
+              />
+            </div>
+            <div className={'text-right'}>
+              <p className={'text-3xl font-semibold tracking-[-0.5px]'}>GBP</p>
+              <p className={'mt-1 text-sm text-[#52565f]'}>User balance</p>
+            </div>
+          </div>
+          <div className={'border-t border-[#d6d6d6]'} />
+          <div className={'flex items-center justify-between gap-4 p-5 sm:p-6'}>
+            <div className={'min-w-0 flex-1'}>
+              <label className={'text-base text-[#52565f]'} htmlFor={'withdraw-amount'}>
+                Withdraw
+              </label>
+              <Input
+                id={'withdraw-amount'}
+                min={'0'}
+                name={'withdrawAmount'}
+                onChange={(event) => setWithdrawAmount(event.target.value)}
+                placeholder={'0.00'}
+                required={true}
+                type={'number'}
+                value={withdrawAmount}
+                className={
+                  'mt-1 border-0 bg-white p-0 text-4xl font-semibold tracking-[-1px] text-black shadow-none placeholder:text-black/30 focus-visible:ring-0 sm:text-5xl'
+                }
+              />
+            </div>
+            <div className={'text-right'}>
+              <p className={'text-3xl font-semibold tracking-[-0.5px]'}>GBP</p>
+              <p className={'mt-1 text-sm text-[#52565f]'}>Amount</p>
+            </div>
+          </div>
+        </div>
+
+        <div className={'mt-5 flex flex-col gap-2 border-b border-[#e4e4e4] pb-4 text-sm text-[#52565f] sm:text-base'}>
+          <div className={'flex items-center justify-between gap-4'}>
+            <span>BTC/USD</span>
+            <span className={'font-medium text-black'}>1 BTC = {BTC_USD_RATE} USD</span>
+          </div>
+          <div className={'flex items-center justify-between gap-4'}>
+            <span>USD/GBP</span>
+            <span className={'font-medium text-black'}>1 USD = {USD_GBP_RATE} GBP</span>
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  function renderBankStage() {
+    return (
+      <div className={'rounded-[24px] border border-[#d6d6d6] p-4 sm:p-5'}>
+        <div>
+          <p className={'text-sm font-medium uppercase tracking-[0.16em] text-[#6374df]'}>International wire</p>
+          <h2 className={'mt-1 text-2xl font-semibold tracking-[-0.4px]'}>Recipient bank</h2>
+          <p className={'mt-1 text-sm leading-5 text-[#52565f]'}>
+            Add the bank country and institution. The verified recipient name is locked.
+          </p>
+        </div>
+
+        <div className={'mt-4 grid gap-3'}>
+          <div className={'grid gap-2'}>
+            <Label htmlFor={'account-name'}>Account holder</Label>
+            <Input className={textInputClass} id={'account-name'} readOnly={true} value={ACCOUNT_NAME} />
+          </div>
+          <div className={'grid gap-3 sm:grid-cols-2'}>
+            <div className={'grid gap-2'}>
+              <Label htmlFor={'country'}>Country</Label>
+              <Input
+                className={textInputClass}
+                id={'country'}
+                onChange={handleBankDetailChange('country')}
+                required={true}
+                value={bankDetails.country}
+              />
+            </div>
+            <div className={'grid gap-2'}>
+              <Label htmlFor={'bank-name'}>Bank name</Label>
+              <Input
+                className={textInputClass}
+                id={'bank-name'}
+                onChange={handleBankDetailChange('bankName')}
+                required={true}
+                value={bankDetails.bankName}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  function renderBankTransferStage() {
+    return (
+      <div className={'rounded-[24px] border border-[#d6d6d6] p-4 sm:p-5'}>
+        <div>
+          <p className={'text-sm font-medium uppercase tracking-[0.16em] text-[#6374df]'}>Wire details</p>
+          <h2 className={'mt-1 text-2xl font-semibold tracking-[-0.4px]'}>Transfer information</h2>
+          <p className={'mt-1 text-sm leading-5 text-[#52565f]'}>
+            Add the routing details needed for this temporary international wire.
+          </p>
+        </div>
+
+        <div className={'mt-4 grid gap-3'}>
+          <div className={'grid gap-3 sm:grid-cols-2'}>
+            <div className={'grid gap-2'}>
+              <Label htmlFor={'swift-code'}>SWIFT code</Label>
+              <Input
+                className={textInputClass}
+                id={'swift-code'}
+                onChange={handleBankDetailChange('swiftCode')}
+                required={true}
+                value={bankDetails.swiftCode}
+              />
+            </div>
+            <div className={'grid gap-2'}>
+              <Label htmlFor={'account-number'}>Account number</Label>
+              <Input
+                className={textInputClass}
+                id={'account-number'}
+                onChange={handleBankDetailChange('accountNumber')}
+                required={true}
+                value={bankDetails.accountNumber}
+              />
+            </div>
+          </div>
+          <div className={'grid gap-2'}>
+            <Label htmlFor={'iban'}>IBAN / routing reference</Label>
+            <Input
+              className={textInputClass}
+              id={'iban'}
+              onChange={handleBankDetailChange('iban')}
+              required={true}
+              value={bankDetails.iban}
+            />
+          </div>
+          <div className={'grid gap-2'}>
+            <Label htmlFor={'bank-address'}>Bank address</Label>
+            <Input
+              className={textInputClass}
+              id={'bank-address'}
+              onChange={handleBankDetailChange('bankAddress')}
+              required={true}
+              value={bankDetails.bankAddress}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  function renderCryptoOptionsStage() {
+    return (
+      <div className={'rounded-[24px] border border-[#d6d6d6] p-5 sm:p-6'}>
+        <p className={'text-sm font-medium uppercase tracking-[0.16em] text-[#6374df]'}>Crypto exchange</p>
+        <h2 className={'mt-2 text-2xl font-semibold tracking-[-0.4px]'}>Select a crypto asset</h2>
+        <p className={'mt-2 text-sm leading-6 text-[#52565f]'}>Choose the asset and network you want to receive.</p>
+        <div className={'mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3'}>
+          {cryptoOptions.map((option) => (
+            <label
+              className={
+                selectedCrypto === option.symbol
+                  ? 'cursor-pointer rounded-[14px] border border-[#6374df] bg-[#eef1ff] p-2.5 text-black'
+                  : 'cursor-pointer rounded-[14px] border border-[#d6d6d6] p-2.5 text-black hover:border-[#6374df]'
+              }
+              htmlFor={`crypto-${option.symbol}`}
+              key={option.symbol}
+            >
+              <input
+                checked={selectedCrypto === option.symbol}
+                className={'sr-only'}
+                id={`crypto-${option.symbol}`}
+                name={'cryptoAsset'}
+                onChange={() => setSelectedCrypto(option.symbol)}
+                type={'radio'}
+                value={option.symbol}
+              />
+              <span className={'block text-base font-semibold'}>{option.symbol}</span>
+              <span className={'mt-0.5 block text-sm text-[#52565f]'}>{option.name}</span>
+              <span className={'mt-1 block text-xs font-medium uppercase tracking-[0.12em] text-[#6374df]'}>
+                {option.network}
+              </span>
+            </label>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  function renderWalletStage() {
+    const selectedOption = cryptoOptions.find((option) => option.symbol === selectedCrypto);
+
+    return (
+      <div className={'rounded-[24px] border border-[#d6d6d6] p-5 sm:p-6'}>
+        <p className={'text-sm font-medium uppercase tracking-[0.16em] text-[#6374df]'}>Wallet details</p>
+        <h2 className={'mt-2 text-2xl font-semibold tracking-[-0.4px]'}>Add wallet address</h2>
+        <p className={'mt-2 text-sm leading-6 text-[#52565f]'}>
+          Paste the receiving address for {selectedOption?.name ?? 'the selected asset'}.
+        </p>
+        <div className={'mt-5 grid gap-2'}>
+          <Label htmlFor={'wallet-address'}>Wallet address</Label>
+          <Input
+            className={textInputClass}
+            id={'wallet-address'}
+            onChange={(event) => setWalletAddress(event.target.value)}
+            placeholder={'Paste wallet address'}
+            required={true}
+            value={walletAddress}
+          />
+        </div>
+        <div
+          className={'mt-5 rounded-[18px] border border-[#f3d18a] bg-[#fff8e5] p-4 text-sm leading-6 text-[#6f5200]'}
+        >
+          <p className={'font-semibold text-black'}>Important disclaimer</p>
+          <p className={'mt-1'}>
+            Use a wallet that supports the selected network. Wrong details can make funds unrecoverable.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  function renderConfirmStage() {
+    const selectedOption = cryptoOptions.find((option) => option.symbol === selectedCrypto);
+    const rows =
+      withdrawalType === 'crypto'
+        ? [
+            ['Amount requested', formatGbp(numericAmount)],
+            ['Transfer fee (5%)', formatGbp(fee)],
+            ['Total balance debit', formatGbp(totalDebit)],
+            ['Balance after withdrawal', formatGbp(balanceAfterWithdrawal)],
+            ['Transfer type', 'Balance to crypto'],
+            ['Asset', selectedOption ? `${selectedOption.name} (${selectedOption.symbol})` : selectedCrypto],
+            ['Network', selectedOption?.network ?? 'Selected network'],
+            ['Wallet address', walletAddress],
+          ]
+        : [
+            ['Amount requested', formatGbp(numericAmount)],
+            ['Transfer fee (5%)', formatGbp(fee)],
+            ['Total balance debit', formatGbp(totalDebit)],
+            ['Balance after withdrawal', formatGbp(balanceAfterWithdrawal)],
+            ['Transfer type', 'Balance to FIAT'],
+            ['Bank', bankDetails.bankName],
+            ['Recipient', ACCOUNT_NAME],
+            ['SWIFT code', bankDetails.swiftCode],
+          ];
+
+    return (
+      <div className={'rounded-[24px] border border-[#d6d6d6] p-5 sm:p-6'}>
+        <p className={'text-sm font-medium uppercase tracking-[0.16em] text-[#6374df]'}>Review</p>
+        <h2 className={'mt-2 text-2xl font-semibold tracking-[-0.4px]'}>Confirm withdrawal</h2>
+        <div className={'mt-5 divide-y divide-[#e4e4e4] rounded-[20px] bg-[#f7f7f8] px-4'}>
+          {rows.map(([label, value]) => (
+            <div className={'flex items-center justify-between gap-4 py-3 text-sm'} key={label}>
+              <span className={'text-[#52565f]'}>{label}</span>
+              <span className={'text-right font-semibold text-black'}>{value}</span>
+            </div>
+          ))}
+        </div>
+        {withdrawalType === 'crypto' && (
+          <div
+            className={'mt-5 rounded-[18px] border border-[#f3d18a] bg-[#fff8e5] p-4 text-sm leading-6 text-[#6f5200]'}
+          >
+            <p className={'font-semibold text-black'}>Crypto transfer warning</p>
+            <p className={'mt-1'}>
+              Confirm asset, network, and wallet. Wrong crypto details can permanently lose funds.
+            </p>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  function renderStatusStage() {
+    return (
+      <div className={'rounded-[24px] border border-[#d6d6d6] p-5 sm:p-6'}>
+        <div className={'rounded-[20px] bg-[#fff8e5] p-4 text-[#6f5200]'}>
+          <p className={'text-sm font-semibold uppercase tracking-[0.16em]'}>Pending</p>
+          <h2 className={'mt-2 text-2xl font-semibold tracking-[-0.4px] text-black'}>Transfer is being processed</h2>
+        </div>
+        <div className={'mt-5 grid gap-3 text-sm'}>
+          <div className={'flex justify-between gap-4'}>
+            <span className={'text-[#52565f]'}>Amount sent</span>
+            <span className={'font-semibold'}>{formatGbp(numericAmount)}</span>
+          </div>
+          <div className={'flex justify-between gap-4'}>
+            <span className={'text-[#52565f]'}>Fee charged</span>
+            <span className={'font-semibold'}>{formatGbp(fee)}</span>
+          </div>
+          <div className={'flex justify-between gap-4'}>
+            <span className={'text-[#52565f]'}>
+              {withdrawalType === 'crypto' ? 'Destination wallet' : 'Destination bank'}
+            </span>
+            <span className={'max-w-[260px] truncate text-right font-semibold'}>
+              {withdrawalType === 'crypto' ? walletAddress : bankDetails.bankName}
+            </span>
+          </div>
+          {withdrawalType === 'crypto' && (
+            <div className={'flex justify-between gap-4'}>
+              <span className={'text-[#52565f]'}>Asset</span>
+              <span className={'font-semibold'}>{selectedCrypto}</span>
+            </div>
+          )}
+        </div>
+        <div
+          className={'mt-5 rounded-[18px] border border-[#d6d6d6] bg-[#f7f7f8] p-4 text-sm leading-6 text-[#52565f]'}
+        >
+          <p className={'font-semibold text-black'}>Disclaimer</p>
+          <p className={'mt-1'}>
+            {withdrawalType === 'crypto'
+              ? 'Temporary crypto status only. Network congestion or wallet screening may delay completion.'
+              : 'Temporary wire status only. Compliance checks or bank holidays may delay release.'}
+          </p>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div className={'relative flex min-h-dvh flex-col overflow-y-auto md:h-dvh md:overflow-hidden'}>
+    <div className={'relative flex min-h-dvh flex-col overflow-y-auto'}>
       <HomePageBackground />
       <Header user={null} accountLabel={'User'} />
       <main
         className={
-          'mx-auto flex min-h-0 w-full max-w-7xl flex-1 items-center justify-center px-[32px] py-4 md:overflow-y-auto'
+          'mx-auto flex w-full max-w-7xl flex-1 items-center justify-center px-[32px] py-6 pb-12 md:py-8 md:pb-16'
         }
       >
         <form
           className={
-            'w-full max-w-[520px] overflow-hidden rounded-[28px] border border-white/10 bg-white p-4 text-black shadow-[0_24px_80px_rgba(0,0,0,0.18)] sm:p-5'
+            'flex w-full max-w-[560px] flex-col overflow-hidden rounded-[28px] border border-white/10 bg-white p-4 text-black shadow-[0_24px_80px_rgba(0,0,0,0.18)] sm:p-5'
           }
           onSubmit={handleSubmit}
+          style={{ height: 'min(560px, calc(100dvh - 220px))' }}
         >
-          <div className={'overflow-hidden rounded-[24px] border border-[#d6d6d6]'}>
-            <div className={'flex items-center justify-between gap-4 p-5 sm:p-6'}>
-              <div className={'min-w-0 flex-1'}>
-                <label className={'text-base text-[#52565f]'} htmlFor={'gbp-balance'}>
-                  Balance
-                </label>
-                <Input
-                  id={'gbp-balance'}
-                  name={'gbpBalance'}
-                  readOnly={true}
-                  value={'£24,580.00'}
-                  className={
-                    'mt-1 border-0 bg-transparent p-0 text-4xl font-semibold tracking-[-1px] text-black shadow-none focus-visible:ring-0 sm:text-5xl'
-                  }
-                />
-              </div>
-              <div className={'text-right'}>
-                <p className={'text-3xl font-semibold tracking-[-0.5px]'}>GBP</p>
-                <p className={'mt-1 text-sm text-[#52565f]'}>User balance</p>
-              </div>
-            </div>
-            <div className={'border-t border-[#d6d6d6]'} />
-            <div className={'flex items-center justify-between gap-4 p-5 sm:p-6'}>
-              <div className={'min-w-0 flex-1'}>
-                <label className={'text-base text-[#52565f]'} htmlFor={'withdraw-amount'}>
-                  Withdraw
-                </label>
-                <Input
-                  id={'withdraw-amount'}
-                  min={'0'}
-                  name={'withdrawAmount'}
-                  placeholder={'0.00'}
-                  required={true}
-                  type={'number'}
-                  className={
-                    'mt-1 border-0 bg-transparent p-0 text-4xl font-semibold tracking-[-1px] text-black shadow-none placeholder:text-black/30 focus-visible:ring-0 sm:text-5xl'
-                  }
-                />
-              </div>
-              <div className={'text-right'}>
-                <p className={'text-3xl font-semibold tracking-[-0.5px]'}>GBP</p>
-                <p className={'mt-1 text-sm text-[#52565f]'}>Amount</p>
-              </div>
-            </div>
+          <div className={'min-h-0 flex-1 overflow-y-auto pr-1'}>
+            {stage === 'amount' && renderAmountStage()}
+            {stage === 'bank' && renderBankStage()}
+            {stage === 'bank-transfer' && renderBankTransferStage()}
+            {stage === 'crypto-options' && renderCryptoOptionsStage()}
+            {stage === 'wallet' && renderWalletStage()}
+            {stage === 'confirm' && renderConfirmStage()}
+            {stage === 'status' && renderStatusStage()}
           </div>
 
-          <div className={'mt-5 grid gap-3 sm:grid-cols-2'}>
-            <Button
-              type={'submit'}
-              className={'h-14 rounded-full bg-black text-base font-semibold text-white hover:bg-black/90'}
-            >
-              Convert to FIAT
-            </Button>
-            <Button
-              type={'submit'}
-              className={'h-14 rounded-full bg-[#6374df] text-base font-semibold text-white hover:bg-[#5668d8]'}
-            >
-              Convert to crypto
-            </Button>
+          <div className={'mt-4 grid shrink-0 gap-3 sm:grid-cols-2'}>
+            {stage === 'amount' ? (
+              <>
+                <Button
+                  disabled={!canContinue}
+                  type={'submit'}
+                  className={'h-14 rounded-full bg-black text-base font-semibold text-white hover:bg-black/90'}
+                >
+                  Convert to FIAT
+                </Button>
+                <Button
+                  disabled={!canContinue}
+                  type={'button'}
+                  onClick={() => {
+                    setWithdrawalType('crypto');
+                    setBankDetails(initialBankDetails);
+                    setStage('crypto-options');
+                  }}
+                  className={'h-14 rounded-full bg-[#6374df] text-base font-semibold text-white hover:bg-[#5668d8]'}
+                >
+                  Convert to crypto
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button
+                  type={'button'}
+                  onClick={handleBackOrCancel}
+                  className={'h-14 rounded-full bg-black text-base font-semibold text-white hover:bg-black/90'}
+                >
+                  {stage === 'status' ? 'Cancel' : 'Back'}
+                </Button>
+                <Button
+                  disabled={!canContinue}
+                  type={stage === 'status' ? 'button' : 'submit'}
+                  className={'h-14 rounded-full bg-[#6374df] text-base font-semibold text-white hover:bg-[#5668d8]'}
+                >
+                  {stage === 'bank' || stage === 'bank-transfer' || stage === 'crypto-options' || stage === 'wallet'
+                    ? 'Next'
+                    : stage === 'confirm'
+                      ? 'Confirm'
+                      : 'Share receipt'}
+                </Button>
+              </>
+            )}
           </div>
 
-          <div
-            className={'mt-5 flex flex-col gap-2 border-b border-[#e4e4e4] pb-4 text-sm text-[#52565f] sm:text-base'}
-          >
-            <div className={'flex items-center justify-between gap-4'}>
-              <span>BTC/USD</span>
-              <span className={'font-medium text-black'}>1 BTC = {BTC_USD_RATE} USD</span>
-            </div>
-            <div className={'flex items-center justify-between gap-4'}>
-              <span>USD/GBP</span>
-              <span className={'font-medium text-black'}>1 USD = {USD_GBP_RATE} GBP</span>
-            </div>
-          </div>
-
-          <p className={'mt-4 text-sm leading-6 text-[#52565f]'}>
+          <p className={'mt-3 shrink-0 text-sm leading-6 text-[#52565f]'}>
             Fees are included. See the{' '}
             <Link className={'font-medium text-black underline underline-offset-4'} href={'/terms'}>
               terms
