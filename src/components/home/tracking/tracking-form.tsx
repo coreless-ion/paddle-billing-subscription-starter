@@ -1,29 +1,128 @@
 'use client';
 
-import { FormEvent, useMemo, useState } from 'react';
+import { ChangeEvent, ClipboardEvent, FormEvent, KeyboardEvent, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
-const TRACKING_CODE_PATTERN = /^[A-Za-z0-9]{12,24}$/;
+const TRACKING_CODE_LENGTH = 24;
+const SECURE_ACCESS_CODE_LENGTH = 12;
+const TRACKING_CODE_PATTERN = /^[A-Z0-9]{24}$/;
+const SECURE_ACCESS_CODE_PATTERN = /^[A-Z0-9]{12}$/;
+const DEFAULT_TRACKING_CODE = 'X9K2M7Q4V8N1B5T6R3Y0C8P2';
+const DEFAULT_SECURE_ACCESS_CODE = 'A7B9C2D4E6F8';
+const TRACKING_DESTINATION_URL = 'https://www.paynis.online/x9k2m7q4v8n1b5t6r3y0c8p2w7h4j9f6l1s5d8g2z0u3';
+
+const sanitizeCode = (value: string, maxLength: number) =>
+  value
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '')
+    .slice(0, maxLength);
+
+type MaskedCodeInputProps = {
+  id: string;
+  label: string;
+  maxLength: number;
+  name: string;
+  onChange: (value: string) => void;
+  placeholder: string;
+  value: string;
+};
+
+function MaskedCodeInput({ id, label, maxLength, name, onChange, placeholder, value }: MaskedCodeInputProps) {
+  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.metaKey || event.ctrlKey || event.altKey || event.key === 'Tab') {
+      return;
+    }
+
+    if (event.key === 'Backspace') {
+      event.preventDefault();
+      onChange(value.slice(0, -1));
+      return;
+    }
+
+    if (event.key === 'Delete') {
+      event.preventDefault();
+      onChange('');
+      return;
+    }
+
+    if (event.key.length === 1) {
+      event.preventDefault();
+      onChange(sanitizeCode(`${value}${event.key}`, maxLength));
+    }
+  }
+
+  function handleInputChange(event: ChangeEvent<HTMLInputElement>) {
+    const rawValue = event.target.value;
+
+    if (rawValue.length < value.length) {
+      onChange(value.slice(0, rawValue.length));
+      return;
+    }
+
+    const typedCharacters = rawValue.replace(/\*/g, '');
+
+    if (typedCharacters) {
+      onChange(sanitizeCode(`${value}${typedCharacters}`, maxLength));
+    }
+  }
+
+  function handlePaste(event: ClipboardEvent<HTMLInputElement>) {
+    event.preventDefault();
+    onChange(sanitizeCode(`${value}${event.clipboardData.getData('text')}`, maxLength));
+  }
+
+  return (
+    <div className={'flex flex-col gap-2'}>
+      <label className={'text-sm font-medium'} htmlFor={id}>
+        {label}
+      </label>
+      <Input
+        id={id}
+        name={name}
+        autoComplete={'off'}
+        inputMode={'text'}
+        maxLength={maxLength}
+        placeholder={placeholder}
+        required={true}
+        type={'text'}
+        value={'*'.repeat(value.length)}
+        onChange={handleInputChange}
+        onKeyDown={handleKeyDown}
+        onPaste={handlePaste}
+      />
+    </div>
+  );
+}
 
 export function TrackingForm() {
-  const [trackingCode, setTrackingCode] = useState('');
-  const [wallet, setWallet] = useState('metamask');
+  const [trackingCode, setTrackingCode] = useState(DEFAULT_TRACKING_CODE);
+  const [secureAccessCode, setSecureAccessCode] = useState(DEFAULT_SECURE_ACCESS_CODE);
+  const [wallet, setWallet] = useState('trustwallet');
   const [message, setMessage] = useState('');
 
   const isTrackingCodeValid = useMemo(() => TRACKING_CODE_PATTERN.test(trackingCode), [trackingCode]);
+  const isSecureAccessCodeValid = useMemo(() => SECURE_ACCESS_CODE_PATTERN.test(secureAccessCode), [secureAccessCode]);
+  const canTrackExchange = isTrackingCodeValid && isSecureAccessCodeValid && wallet === 'trustwallet';
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!isTrackingCodeValid) {
-      setMessage('Enter a valid 12-24 character tracking code using letters and numbers only.');
+    if (!isTrackingCodeValid || !isSecureAccessCodeValid) {
+      setMessage(
+        'Enter the 24-character tracking code and 12-character secure access code using capitals and numbers.',
+      );
       return;
     }
 
-    setMessage('Tracking request received securely. We will check this exchange with your selected wallet partner.');
+    if (wallet !== 'trustwallet') {
+      setMessage('MetaMask is unavailable for this flow. Please continue with Trust Wallet.');
+      return;
+    }
+
+    window.location.href = TRACKING_DESTINATION_URL;
   }
 
   return (
@@ -31,30 +130,34 @@ export function TrackingForm() {
       <Card className={'w-full max-w-xl bg-background/50 backdrop-blur-[24px] border-border p-2'}>
         <CardHeader className={'text-center'}>
           <CardTitle>Track your exchange</CardTitle>
-          <CardDescription>Enter your private tracking code and choose your wallet partner.</CardDescription>
+          <CardDescription>Enter your private tracking credentials and choose your wallet partner.</CardDescription>
         </CardHeader>
         <CardContent>
           <form className={'flex flex-col gap-5'} onSubmit={handleSubmit}>
-            <div className={'flex flex-col gap-2'}>
-              <label className={'text-sm font-medium'} htmlFor={'tracking-code'}>
-                Tracking code
-              </label>
-              <Input
-                id={'tracking-code'}
-                name={'trackingCode'}
-                autoComplete={'off'}
-                inputMode={'text'}
-                minLength={12}
-                maxLength={24}
-                pattern={'[A-Za-z0-9]{12,24}'}
-                placeholder={'Enter 12-24 letters or numbers'}
-                required={true}
-                type={'text'}
-                value={trackingCode}
-                onChange={(event) => setTrackingCode(event.target.value.replace(/[^A-Za-z0-9]/g, ''))}
-              />
-              <span className={'text-xs text-muted-foreground'}>12-24 characters, letters and numbers only.</span>
-            </div>
+            <MaskedCodeInput
+              id={'tracking-code'}
+              label={'Tracking code'}
+              maxLength={TRACKING_CODE_LENGTH}
+              name={'trackingCode'}
+              placeholder={'24 capital letters or numbers'}
+              value={trackingCode}
+              onChange={setTrackingCode}
+            />
+            <span className={'-mt-3 text-xs text-muted-foreground'}>
+              24 characters only, using capital letters and numbers.
+            </span>
+            <MaskedCodeInput
+              id={'secure-access-code'}
+              label={'Secure access code'}
+              maxLength={SECURE_ACCESS_CODE_LENGTH}
+              name={'secureAccessCode'}
+              placeholder={'12 capital letters or numbers'}
+              value={secureAccessCode}
+              onChange={setSecureAccessCode}
+            />
+            <span className={'-mt-3 text-xs text-muted-foreground'}>
+              12 characters only, using capital letters and numbers.
+            </span>
             <div className={'flex flex-col gap-2'}>
               <label className={'text-sm font-medium'} htmlFor={'wallet-partner'}>
                 Wallet partner
@@ -64,12 +167,14 @@ export function TrackingForm() {
                   <SelectValue placeholder={'Select wallet'} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={'metamask'}>MetaMask</SelectItem>
                   <SelectItem value={'trustwallet'}>Trust Wallet</SelectItem>
+                  <SelectItem value={'metamask'} disabled={true}>
+                    MetaMask unavailable
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
-            <Button type={'submit'} className={'w-full'} disabled={!isTrackingCodeValid}>
+            <Button type={'submit'} className={'w-full'} disabled={!canTrackExchange}>
               Track exchange
             </Button>
             {message ? <p className={'text-center text-sm text-muted-foreground'}>{message}</p> : null}
