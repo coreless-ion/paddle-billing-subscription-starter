@@ -11,16 +11,14 @@ export function HeroSection() {
         </div>
         <h1 className={'text-[48px] leading-[48px] md:text-[80px] md:leading-[80px] tracking-[-1.6px] font-medium'}>
           Paynis - Secure Private Exchange Platform.
-          <br />
-          Convert crypto and FIAT with confidence.
         </h1>
         <p
           className={
             'mx-auto mt-6 max-w-3xl text-[18px] leading-[27px] md:text-[20px] md:leading-[30px] text-muted-foreground'
           }
         >
-          Purpose-built for private crypto-to-FIAT, FIAT-to-crypto, and crypto-to-crypto exchanges with clear tracking,
-          trusted wallet partners, and a settlement experience designed around discretion, speed, and security.
+          A private exchange desk for crypto-to-FIAT, FIAT-to-crypto, and crypto-to-crypto requests, built around secure
+          tracking, verified wallet details, and discreet settlement support.
         </p>
       </div>
     </section>
