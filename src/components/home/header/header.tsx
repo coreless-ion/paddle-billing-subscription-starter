@@ -3,13 +3,22 @@ import { User } from '@supabase/supabase-js';
 import Image from 'next/image';
 import { CircleUserRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 interface Props {
   user: User | null;
   accountLabel?: string;
+  accountName?: string;
 }
 
-export default function Header({ user, accountLabel }: Props) {
+export default function Header({ user, accountLabel, accountName = 'Christopher Woodgate' }: Props) {
   return (
     <nav>
       <div className="mx-auto max-w-7xl relative px-[32px] py-[18px] flex items-center justify-between">
@@ -33,10 +42,21 @@ export default function Header({ user, accountLabel }: Props) {
         <div className="flex flex-1 items-center justify-end">
           <div className="flex space-x-4">
             {accountLabel ? (
-              <Button variant={'secondary'} className={'gap-2'}>
-                <CircleUserRound className={'h-4 w-4'} />
-                {accountLabel}
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild={true}>
+                  <Button variant={'secondary'} className={'gap-2'}>
+                    <CircleUserRound className={'h-4 w-4'} />
+                    {accountLabel}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align={'end'} className={'min-w-[220px] border-white/10 bg-[#182222] text-white'}>
+                  <DropdownMenuLabel className={'font-medium'}>{accountName}</DropdownMenuLabel>
+                  <DropdownMenuSeparator className={'bg-white/10'} />
+                  <DropdownMenuItem asChild={true} className={'cursor-pointer focus:bg-white/10 focus:text-white'}>
+                    <Link href={'/'}>Logout</Link>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             ) : user?.id ? (
               <Button variant={'secondary'} asChild={true}>
                 <Link href={'/dashboard'}>Dashboard</Link>

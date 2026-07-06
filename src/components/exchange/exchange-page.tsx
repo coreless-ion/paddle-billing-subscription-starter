@@ -498,7 +498,7 @@ export function ExchangePage() {
   return (
     <div className={'relative flex h-dvh flex-col overflow-hidden'}>
       <HomePageBackground />
-      <Header user={null} accountLabel={'User'} />
+      <Header user={null} accountLabel={'User: 890289'} accountName={'Christopher Woodgate'} />
       <main
         className={
           'mx-auto flex min-h-0 w-full max-w-7xl flex-1 items-center justify-center px-4 py-3 sm:px-[32px] sm:py-4'
@@ -506,7 +506,7 @@ export function ExchangePage() {
       >
         <form
           className={
-            'flex w-full max-w-[560px] flex-col overflow-hidden rounded-[24px] border border-white/10 bg-white p-3 text-black shadow-[0_24px_80px_rgba(0,0,0,0.18)] sm:rounded-[28px] sm:p-5'
+            'flex w-full max-w-[560px] flex-col overflow-hidden rounded-[24px] border border-[#182222] bg-white p-3 text-black shadow-[0_24px_80px_rgba(0,0,0,0.18)] sm:rounded-[28px] sm:p-5'
           }
           onSubmit={handleSubmit}
           style={{ height: '100%', maxHeight: '560px' }}
