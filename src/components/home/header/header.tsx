@@ -19,7 +19,7 @@ interface Props {
   sessionTimerLabel?: string;
 }
 
-export default function Header({ user, accountLabel, accountName = 'Christopher Woodgate', sessionTimerLabel }: Props) {
+export default function Header({ user, accountLabel, accountName = 'Jacob Schell', sessionTimerLabel }: Props) {
   return (
     <nav>
       <div className="mx-auto max-w-7xl relative px-[32px] py-[18px] flex items-center justify-between">

@@ -12,14 +12,22 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 const BTC_USD_RATE = '63,159.00';
-const USD_GBP_RATE = '0.79';
-const AVAILABLE_BALANCE = 255800;
+const AVAILABLE_BALANCE = 20500;
 const TRANSFER_FEE_RATE = 0.0078;
 const EXCHANGE_SESSION_SECONDS = 5 * 60;
-const ACCOUNT_NAME = 'Christopher Woodgate';
+const PROCESSING_SCREEN_SECONDS = 3;
+const ACCOUNT_NAME = 'Jacob Schell';
 
 type WithdrawalType = 'fiat' | 'crypto' | null;
-type WithdrawalStage = 'amount' | 'bank' | 'bank-transfer' | 'crypto-options' | 'wallet' | 'confirm' | 'status';
+type WithdrawalStage =
+  | 'amount'
+  | 'bank'
+  | 'bank-transfer'
+  | 'crypto-options'
+  | 'wallet'
+  | 'confirm'
+  | 'loading'
+  | 'status';
 
 type BankDetails = {
   country: string;
@@ -57,9 +65,9 @@ const cryptoOptions: CryptoOption[] = [
   { symbol: 'ADA', name: 'Cardano', network: 'Cardano' },
 ];
 
-const formatGbp = (amount: number) =>
-  new Intl.NumberFormat('en-GB', {
-    currency: 'GBP',
+const formatUsd = (amount: number) =>
+  new Intl.NumberFormat('en-US', {
+    currency: 'USD',
     style: 'currency',
   }).format(amount);
 
@@ -74,6 +82,18 @@ export function ExchangePage() {
   const [selectedCrypto, setSelectedCrypto] = useState('');
   const [walletAddress, setWalletAddress] = useState('');
   const [secondsRemaining, setSecondsRemaining] = useState(EXCHANGE_SESSION_SECONDS);
+
+  useEffect(() => {
+    if (stage !== 'loading') {
+      return;
+    }
+
+    const processingTimeout = window.setTimeout(() => {
+      setStage('status');
+    }, PROCESSING_SCREEN_SECONDS * 1000);
+
+    return () => window.clearTimeout(processingTimeout);
+  }, [stage]);
 
   useEffect(() => {
     const countdownInterval = window.setInterval(() => {
@@ -160,8 +180,18 @@ export function ExchangePage() {
     }
 
     if (stage === 'confirm') {
-      setStage('status');
+      setStage('loading');
     }
+  }
+
+  function handleCryptoClick() {
+    if (!canContinue) {
+      return;
+    }
+
+    setWithdrawalType('crypto');
+    setBankDetails(initialBankDetails);
+    setStage('crypto-options');
   }
 
   function resetOptionStage() {
@@ -170,6 +200,10 @@ export function ExchangePage() {
   }
 
   function handleBackOrCancel() {
+    if (stage === 'loading') {
+      return;
+    }
+
     if (stage === 'status') {
       setStage('amount');
       setWithdrawalType(null);
@@ -189,21 +223,21 @@ export function ExchangePage() {
         <div className={'overflow-hidden rounded-[24px] border border-[#d6d6d6]'}>
           <div className={'flex items-center justify-between gap-3 p-4 sm:gap-4 sm:p-6'}>
             <div className={'min-w-0 flex-1'}>
-              <label className={'text-sm text-[#52565f] sm:text-base'} htmlFor={'gbp-balance'}>
+              <label className={'text-sm text-[#52565f] sm:text-base'} htmlFor={'usd-balance'}>
                 Balance
               </label>
               <Input
-                id={'gbp-balance'}
-                name={'gbpBalance'}
+                id={'usd-balance'}
+                name={'usdBalance'}
                 readOnly={true}
-                value={formatGbp(AVAILABLE_BALANCE)}
+                value={formatUsd(AVAILABLE_BALANCE)}
                 className={
                   'mt-1 border-0 bg-white p-0 text-3xl font-semibold tracking-[-1px] text-black shadow-none focus-visible:ring-0 sm:text-5xl'
                 }
               />
             </div>
             <div className={'shrink-0 text-right'}>
-              <p className={'text-2xl font-semibold tracking-[-0.5px] sm:text-3xl'}>GBP</p>
+              <p className={'text-2xl font-semibold tracking-[-0.5px] sm:text-3xl'}>USD</p>
               <p className={'mt-1 text-xs text-[#52565f] sm:text-sm'}>User balance</p>
             </div>
           </div>
@@ -228,7 +262,7 @@ export function ExchangePage() {
               />
             </div>
             <div className={'shrink-0 text-right'}>
-              <p className={'text-2xl font-semibold tracking-[-0.5px] sm:text-3xl'}>GBP</p>
+              <p className={'text-2xl font-semibold tracking-[-0.5px] sm:text-3xl'}>USD</p>
               <p className={'mt-1 text-xs text-[#52565f] sm:text-sm'}>Amount</p>
             </div>
           </div>
@@ -238,10 +272,6 @@ export function ExchangePage() {
           <div className={'flex items-center justify-between gap-4'}>
             <span>BTC/USD</span>
             <span className={'font-medium text-black'}>1 BTC = {BTC_USD_RATE} USD</span>
-          </div>
-          <div className={'flex items-center justify-between gap-4'}>
-            <span>USD/GBP</span>
-            <span className={'font-medium text-black'}>1 USD = {USD_GBP_RATE} GBP</span>
           </div>
         </div>
       </>
@@ -426,20 +456,20 @@ export function ExchangePage() {
     const rows =
       withdrawalType === 'crypto'
         ? [
-            ['Amount requested', formatGbp(numericAmount)],
-            ['Transfer fee (0.78%)', formatGbp(fee)],
-            ['Total balance debit', formatGbp(totalDebit)],
-            ['Balance after withdrawal', formatGbp(balanceAfterWithdrawal)],
+            ['Amount requested', formatUsd(numericAmount)],
+            ['Transfer fee (0.78%)', formatUsd(fee)],
+            ['Total balance debit', formatUsd(totalDebit)],
+            ['Balance after withdrawal', formatUsd(balanceAfterWithdrawal)],
             ['Transfer type', 'Balance to crypto'],
             ['Asset', selectedOption ? `${selectedOption.name} (${selectedOption.symbol})` : selectedCrypto],
             ['Network', selectedOption?.network ?? 'Selected network'],
             ['Wallet address', walletAddress],
           ]
         : [
-            ['Amount requested', formatGbp(numericAmount)],
-            ['Transfer fee (0.78%)', formatGbp(fee)],
-            ['Total balance debit', formatGbp(totalDebit)],
-            ['Balance after withdrawal', formatGbp(balanceAfterWithdrawal)],
+            ['Amount requested', formatUsd(numericAmount)],
+            ['Transfer fee (0.78%)', formatUsd(fee)],
+            ['Total balance debit', formatUsd(totalDebit)],
+            ['Balance after withdrawal', formatUsd(balanceAfterWithdrawal)],
             ['Transfer type', 'Balance to FIAT'],
             ['Bank', bankDetails.bankName],
             ['Recipient', ACCOUNT_NAME],
@@ -472,6 +502,58 @@ export function ExchangePage() {
     );
   }
 
+  function renderLoadingStage() {
+    const isCryptoTransfer = withdrawalType === 'crypto';
+    const loadingMessage = isCryptoTransfer
+      ? 'Broadcasting encrypted wallet instructions and reserving network liquidity.'
+      : 'Encrypting wire instructions and reserving settlement liquidity.';
+
+    return (
+      <div
+        className={'relative overflow-hidden rounded-[24px] border border-[#182222] bg-[#081313] p-5 text-white sm:p-6'}
+      >
+        <div className={'absolute -right-10 -top-12 h-36 w-36 rounded-full bg-[#6374df]/35 blur-3xl'} />
+        <div className={'absolute -bottom-14 -left-10 h-40 w-40 rounded-full bg-[#2df3c1]/20 blur-3xl'} />
+        <div className={'relative flex min-h-[360px] flex-col items-center justify-center text-center'}>
+          <div className={'relative flex h-28 w-28 items-center justify-center'}>
+            <div className={'absolute h-full w-full rounded-full border border-[#2df3c1]/25'} />
+            <div
+              className={
+                'absolute h-full w-full animate-spin rounded-full border-2 border-transparent border-t-[#2df3c1] border-r-[#6374df]'
+              }
+            />
+            <div
+              className={
+                'absolute h-20 w-20 animate-pulse rounded-full bg-white/[0.06] shadow-[0_0_42px_rgba(45,243,193,0.35)]'
+              }
+            />
+            <span className={'relative text-3xl font-semibold tracking-[-0.04em] text-white'}>₿</span>
+          </div>
+
+          <p className={'mt-6 text-sm font-medium uppercase tracking-[0.2em] text-[#2df3c1]'}>
+            Secure exchange processing
+          </p>
+          <h2 className={'mt-3 text-3xl font-semibold tracking-[-0.6px] text-white'}>Preparing your transfer</h2>
+          <p className={'mt-3 max-w-[360px] text-sm leading-6 text-white/70'}>{loadingMessage}</p>
+
+          <div className={'mt-6 grid w-full max-w-[380px] gap-2 text-left text-xs text-white/70'}>
+            {['Verifying request summary', 'Locking fee calculation', 'Creating encrypted receipt'].map((item) => (
+              <div
+                className={
+                  'flex items-center justify-between rounded-full border border-white/10 bg-white/[0.04] px-4 py-2'
+                }
+                key={item}
+              >
+                <span>{item}</span>
+                <span className={'h-2 w-2 rounded-full bg-[#2df3c1] shadow-[0_0_18px_rgba(45,243,193,0.9)]'} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   function renderStatusStage() {
     return (
       <div className={'rounded-[24px] border border-[#d6d6d6] p-5 sm:p-6'}>
@@ -482,11 +564,11 @@ export function ExchangePage() {
         <div className={'mt-5 grid gap-3 text-sm'}>
           <div className={'flex justify-between gap-4'}>
             <span className={'text-[#52565f]'}>Amount sent</span>
-            <span className={'font-semibold'}>{formatGbp(numericAmount)}</span>
+            <span className={'font-semibold'}>{formatUsd(numericAmount)}</span>
           </div>
           <div className={'flex justify-between gap-4'}>
             <span className={'text-[#52565f]'}>Fee charged</span>
-            <span className={'font-semibold'}>{formatGbp(fee)}</span>
+            <span className={'font-semibold'}>{formatUsd(fee)}</span>
           </div>
           <div className={'flex justify-between gap-4'}>
             <span className={'text-[#52565f]'}>
@@ -523,7 +605,7 @@ export function ExchangePage() {
       <Header
         user={null}
         accountLabel={'User: 890289'}
-        accountName={'Christopher Woodgate'}
+        accountName={ACCOUNT_NAME}
         sessionTimerLabel={exchangeTimerLabel}
       />
       <main
@@ -545,58 +627,62 @@ export function ExchangePage() {
             {stage === 'crypto-options' && renderCryptoOptionsStage()}
             {stage === 'wallet' && renderWalletStage()}
             {stage === 'confirm' && renderConfirmStage()}
+            {stage === 'loading' && renderLoadingStage()}
             {stage === 'status' && renderStatusStage()}
           </div>
 
-          <div className={'mt-3 grid shrink-0 grid-cols-2 gap-2 sm:mt-4 sm:gap-3'}>
-            {stage === 'amount' ? (
-              <>
-                <Button
-                  disabled={!canContinue}
-                  type={'submit'}
-                  className={
-                    'h-12 rounded-full bg-black px-3 text-sm font-semibold text-white hover:bg-black/90 sm:h-14 sm:text-base'
-                  }
-                >
-                  Convert to FIAT
-                </Button>
-                <Button
-                  disabled={true}
-                  type={'button'}
-                  className={
-                    'h-12 rounded-full bg-[#6374df] px-3 text-sm font-semibold text-white opacity-50 hover:bg-[#6374df] sm:h-14 sm:text-base'
-                  }
-                >
-                  Convert to crypto
-                </Button>
-              </>
-            ) : (
-              <>
-                <Button
-                  type={'button'}
-                  onClick={handleBackOrCancel}
-                  className={
-                    'h-12 rounded-full bg-black px-3 text-sm font-semibold text-white hover:bg-black/90 sm:h-14 sm:text-base'
-                  }
-                >
-                  {stage === 'status' ? 'Cancel' : 'Back'}
-                </Button>
-                <Button
-                  disabled={!canContinue}
-                  type={stage === 'status' ? 'button' : 'submit'}
-                  className={
-                    'h-12 rounded-full bg-[#6374df] px-3 text-sm font-semibold text-white hover:bg-[#5668d8] sm:h-14 sm:text-base'
-                  }
-                >
-                  {stage === 'bank' || stage === 'bank-transfer' || stage === 'crypto-options' || stage === 'wallet'
-                    ? 'Next'
-                    : stage === 'confirm'
-                      ? 'Confirm'
-                      : 'Share receipt'}
-                </Button>
-              </>
-            )}
-          </div>
+          {stage !== 'loading' && (
+            <div className={'mt-3 grid shrink-0 grid-cols-2 gap-2 sm:mt-4 sm:gap-3'}>
+              {stage === 'amount' ? (
+                <>
+                  <Button
+                    disabled={!canContinue}
+                    type={'submit'}
+                    className={
+                      'h-12 rounded-full bg-black px-3 text-sm font-semibold text-white hover:bg-black/90 sm:h-14 sm:text-base'
+                    }
+                  >
+                    Convert to FIAT
+                  </Button>
+                  <Button
+                    disabled={!canContinue}
+                    onClick={handleCryptoClick}
+                    type={'button'}
+                    className={
+                      'h-12 rounded-full bg-[#6374df] px-3 text-sm font-semibold text-white hover:bg-[#5668d8] sm:h-14 sm:text-base'
+                    }
+                  >
+                    Convert to crypto
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button
+                    type={'button'}
+                    onClick={handleBackOrCancel}
+                    className={
+                      'h-12 rounded-full bg-black px-3 text-sm font-semibold text-white hover:bg-black/90 sm:h-14 sm:text-base'
+                    }
+                  >
+                    {stage === 'status' ? 'Cancel' : 'Back'}
+                  </Button>
+                  <Button
+                    disabled={!canContinue}
+                    type={stage === 'status' ? 'button' : 'submit'}
+                    className={
+                      'h-12 rounded-full bg-[#6374df] px-3 text-sm font-semibold text-white hover:bg-[#5668d8] sm:h-14 sm:text-base'
+                    }
+                  >
+                    {stage === 'bank' || stage === 'bank-transfer' || stage === 'crypto-options' || stage === 'wallet'
+                      ? 'Next'
+                      : stage === 'confirm'
+                        ? 'Confirm'
+                        : 'Share receipt'}
+                  </Button>
+                </>
+              )}
+            </div>
+          )}
 
           <p className={'mt-2 shrink-0 text-xs leading-5 text-[#52565f] sm:mt-3 sm:text-sm sm:leading-6'}>
             Fees are included. See the{' '}
