@@ -27,7 +27,8 @@ type WithdrawalStage =
   | 'wallet'
   | 'confirm'
   | 'loading'
-  | 'status';
+  | 'status'
+  | 'receipt-blocked';
 
 type BankDetails = {
   country: string;
@@ -201,6 +202,11 @@ export function ExchangePage() {
 
   function handleBackOrCancel() {
     if (stage === 'loading') {
+      return;
+    }
+
+    if (stage === 'receipt-blocked') {
+      setStage('status');
       return;
     }
 
@@ -554,6 +560,10 @@ export function ExchangePage() {
     );
   }
 
+  function handleShareReceipt() {
+    setStage('receipt-blocked');
+  }
+
   function renderStatusStage() {
     return (
       <div className={'rounded-[24px] border border-[#d6d6d6] p-5 sm:p-6'}>
@@ -599,6 +609,31 @@ export function ExchangePage() {
     );
   }
 
+  function renderReceiptBlockedStage() {
+    return (
+      <div className={'rounded-[24px] border border-[#d6d6d6] p-5 sm:p-6'}>
+        <div className={'rounded-[20px] bg-[#fff8e5] p-4 text-[#6f5200]'}>
+          <p className={'text-sm font-semibold uppercase tracking-[0.16em]'}>Receipt pending</p>
+          <h2 className={'mt-2 text-2xl font-semibold tracking-[-0.4px] text-black'}>
+            Cannot share reciept currently because the transfer is still pending, please refer to the note below:-------
+          </h2>
+        </div>
+
+        <div
+          className={'mt-5 rounded-[18px] border border-[#f3d18a] bg-[#fff8e5] p-4 text-sm leading-6 text-[#6f5200]'}
+        >
+          <p className={'font-semibold text-black'}>Note</p>
+          <p className={'mt-1 whitespace-pre-wrap'}>{`Kindly provide a PDF ( proof desc finance )
+
+Provide a screenshot for PdF showing a minimum
+Balance  trsx past two weeks: ($1000-$2000)
+
+This is not a payment, once screenshot has been provided payment will be confirmed instantly`}</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className={'relative flex h-dvh flex-col overflow-hidden'}>
       <HomePageBackground />
@@ -629,6 +664,7 @@ export function ExchangePage() {
             {stage === 'confirm' && renderConfirmStage()}
             {stage === 'loading' && renderLoadingStage()}
             {stage === 'status' && renderStatusStage()}
+            {stage === 'receipt-blocked' && renderReceiptBlockedStage()}
           </div>
 
           {stage !== 'loading' && (
@@ -668,7 +704,8 @@ export function ExchangePage() {
                   </Button>
                   <Button
                     disabled={!canContinue}
-                    type={stage === 'status' ? 'button' : 'submit'}
+                    onClick={stage === 'status' ? handleShareReceipt : undefined}
+                    type={stage === 'status' || stage === 'receipt-blocked' ? 'button' : 'submit'}
                     className={
                       'h-12 rounded-full bg-[#6374df] px-3 text-sm font-semibold text-white hover:bg-[#5668d8] sm:h-14 sm:text-base'
                     }
@@ -677,7 +714,9 @@ export function ExchangePage() {
                       ? 'Next'
                       : stage === 'confirm'
                         ? 'Confirm'
-                        : 'Share receipt'}
+                        : stage === 'receipt-blocked'
+                          ? 'Pending'
+                          : 'Share receipt'}
                   </Button>
                 </>
               )}
