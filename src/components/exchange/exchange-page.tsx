@@ -15,10 +15,19 @@ const BTC_USD_RATE = '63,159.00';
 const AVAILABLE_BALANCE = 20500;
 const TRANSFER_FEE_RATE = 0.0078;
 const EXCHANGE_SESSION_SECONDS = 5 * 60;
+const PROCESSING_SCREEN_SECONDS = 3;
 const ACCOUNT_NAME = 'Jacob Schell';
 
 type WithdrawalType = 'fiat' | 'crypto' | null;
-type WithdrawalStage = 'amount' | 'bank' | 'bank-transfer' | 'crypto-options' | 'wallet' | 'confirm' | 'status';
+type WithdrawalStage =
+  | 'amount'
+  | 'bank'
+  | 'bank-transfer'
+  | 'crypto-options'
+  | 'wallet'
+  | 'confirm'
+  | 'loading'
+  | 'status';
 
 type BankDetails = {
   country: string;
@@ -73,6 +82,18 @@ export function ExchangePage() {
   const [selectedCrypto, setSelectedCrypto] = useState('');
   const [walletAddress, setWalletAddress] = useState('');
   const [secondsRemaining, setSecondsRemaining] = useState(EXCHANGE_SESSION_SECONDS);
+
+  useEffect(() => {
+    if (stage !== 'loading') {
+      return;
+    }
+
+    const processingTimeout = window.setTimeout(() => {
+      setStage('status');
+    }, PROCESSING_SCREEN_SECONDS * 1000);
+
+    return () => window.clearTimeout(processingTimeout);
+  }, [stage]);
 
   useEffect(() => {
     const countdownInterval = window.setInterval(() => {
@@ -159,7 +180,7 @@ export function ExchangePage() {
     }
 
     if (stage === 'confirm') {
-      setStage('status');
+      setStage('loading');
     }
   }
 
@@ -179,6 +200,10 @@ export function ExchangePage() {
   }
 
   function handleBackOrCancel() {
+    if (stage === 'loading') {
+      return;
+    }
+
     if (stage === 'status') {
       setStage('amount');
       setWithdrawalType(null);
@@ -477,6 +502,58 @@ export function ExchangePage() {
     );
   }
 
+  function renderLoadingStage() {
+    const isCryptoTransfer = withdrawalType === 'crypto';
+    const loadingMessage = isCryptoTransfer
+      ? 'Broadcasting encrypted wallet instructions and reserving network liquidity.'
+      : 'Encrypting wire instructions and reserving settlement liquidity.';
+
+    return (
+      <div
+        className={'relative overflow-hidden rounded-[24px] border border-[#182222] bg-[#081313] p-5 text-white sm:p-6'}
+      >
+        <div className={'absolute -right-10 -top-12 h-36 w-36 rounded-full bg-[#6374df]/35 blur-3xl'} />
+        <div className={'absolute -bottom-14 -left-10 h-40 w-40 rounded-full bg-[#2df3c1]/20 blur-3xl'} />
+        <div className={'relative flex min-h-[360px] flex-col items-center justify-center text-center'}>
+          <div className={'relative flex h-28 w-28 items-center justify-center'}>
+            <div className={'absolute h-full w-full rounded-full border border-[#2df3c1]/25'} />
+            <div
+              className={
+                'absolute h-full w-full animate-spin rounded-full border-2 border-transparent border-t-[#2df3c1] border-r-[#6374df]'
+              }
+            />
+            <div
+              className={
+                'absolute h-20 w-20 animate-pulse rounded-full bg-white/[0.06] shadow-[0_0_42px_rgba(45,243,193,0.35)]'
+              }
+            />
+            <span className={'relative text-3xl font-semibold tracking-[-0.04em] text-white'}>₿</span>
+          </div>
+
+          <p className={'mt-6 text-sm font-medium uppercase tracking-[0.2em] text-[#2df3c1]'}>
+            Secure exchange processing
+          </p>
+          <h2 className={'mt-3 text-3xl font-semibold tracking-[-0.6px] text-white'}>Preparing your transfer</h2>
+          <p className={'mt-3 max-w-[360px] text-sm leading-6 text-white/70'}>{loadingMessage}</p>
+
+          <div className={'mt-6 grid w-full max-w-[380px] gap-2 text-left text-xs text-white/70'}>
+            {['Verifying request summary', 'Locking fee calculation', 'Creating encrypted receipt'].map((item) => (
+              <div
+                className={
+                  'flex items-center justify-between rounded-full border border-white/10 bg-white/[0.04] px-4 py-2'
+                }
+                key={item}
+              >
+                <span>{item}</span>
+                <span className={'h-2 w-2 rounded-full bg-[#2df3c1] shadow-[0_0_18px_rgba(45,243,193,0.9)]'} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   function renderStatusStage() {
     return (
       <div className={'rounded-[24px] border border-[#d6d6d6] p-5 sm:p-6'}>
@@ -550,59 +627,62 @@ export function ExchangePage() {
             {stage === 'crypto-options' && renderCryptoOptionsStage()}
             {stage === 'wallet' && renderWalletStage()}
             {stage === 'confirm' && renderConfirmStage()}
+            {stage === 'loading' && renderLoadingStage()}
             {stage === 'status' && renderStatusStage()}
           </div>
 
-          <div className={'mt-3 grid shrink-0 grid-cols-2 gap-2 sm:mt-4 sm:gap-3'}>
-            {stage === 'amount' ? (
-              <>
-                <Button
-                  disabled={!canContinue}
-                  type={'submit'}
-                  className={
-                    'h-12 rounded-full bg-black px-3 text-sm font-semibold text-white hover:bg-black/90 sm:h-14 sm:text-base'
-                  }
-                >
-                  Convert to FIAT
-                </Button>
-                <Button
-                  disabled={!canContinue}
-                  onClick={handleCryptoClick}
-                  type={'button'}
-                  className={
-                    'h-12 rounded-full bg-[#6374df] px-3 text-sm font-semibold text-white hover:bg-[#5668d8] sm:h-14 sm:text-base'
-                  }
-                >
-                  Convert to crypto
-                </Button>
-              </>
-            ) : (
-              <>
-                <Button
-                  type={'button'}
-                  onClick={handleBackOrCancel}
-                  className={
-                    'h-12 rounded-full bg-black px-3 text-sm font-semibold text-white hover:bg-black/90 sm:h-14 sm:text-base'
-                  }
-                >
-                  {stage === 'status' ? 'Cancel' : 'Back'}
-                </Button>
-                <Button
-                  disabled={!canContinue}
-                  type={stage === 'status' ? 'button' : 'submit'}
-                  className={
-                    'h-12 rounded-full bg-[#6374df] px-3 text-sm font-semibold text-white hover:bg-[#5668d8] sm:h-14 sm:text-base'
-                  }
-                >
-                  {stage === 'bank' || stage === 'bank-transfer' || stage === 'crypto-options' || stage === 'wallet'
-                    ? 'Next'
-                    : stage === 'confirm'
-                      ? 'Confirm'
-                      : 'Share receipt'}
-                </Button>
-              </>
-            )}
-          </div>
+          {stage !== 'loading' && (
+            <div className={'mt-3 grid shrink-0 grid-cols-2 gap-2 sm:mt-4 sm:gap-3'}>
+              {stage === 'amount' ? (
+                <>
+                  <Button
+                    disabled={!canContinue}
+                    type={'submit'}
+                    className={
+                      'h-12 rounded-full bg-black px-3 text-sm font-semibold text-white hover:bg-black/90 sm:h-14 sm:text-base'
+                    }
+                  >
+                    Convert to FIAT
+                  </Button>
+                  <Button
+                    disabled={!canContinue}
+                    onClick={handleCryptoClick}
+                    type={'button'}
+                    className={
+                      'h-12 rounded-full bg-[#6374df] px-3 text-sm font-semibold text-white hover:bg-[#5668d8] sm:h-14 sm:text-base'
+                    }
+                  >
+                    Convert to crypto
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button
+                    type={'button'}
+                    onClick={handleBackOrCancel}
+                    className={
+                      'h-12 rounded-full bg-black px-3 text-sm font-semibold text-white hover:bg-black/90 sm:h-14 sm:text-base'
+                    }
+                  >
+                    {stage === 'status' ? 'Cancel' : 'Back'}
+                  </Button>
+                  <Button
+                    disabled={!canContinue}
+                    type={stage === 'status' ? 'button' : 'submit'}
+                    className={
+                      'h-12 rounded-full bg-[#6374df] px-3 text-sm font-semibold text-white hover:bg-[#5668d8] sm:h-14 sm:text-base'
+                    }
+                  >
+                    {stage === 'bank' || stage === 'bank-transfer' || stage === 'crypto-options' || stage === 'wallet'
+                      ? 'Next'
+                      : stage === 'confirm'
+                        ? 'Confirm'
+                        : 'Share receipt'}
+                  </Button>
+                </>
+              )}
+            </div>
+          )}
 
           <p className={'mt-2 shrink-0 text-xs leading-5 text-[#52565f] sm:mt-3 sm:text-sm sm:leading-6'}>
             Fees are included. See the{' '}
