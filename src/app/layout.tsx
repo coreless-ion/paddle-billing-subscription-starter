@@ -3,6 +3,7 @@ import '../styles/layout.css';
 import { ReactNode } from 'react';
 import type { Metadata } from 'next';
 import { Toaster } from '@/components/ui/toaster';
+import Script from 'next/script';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://paynis.com'),
@@ -21,6 +22,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={'min-h-full dark'}>
+      <Script
+        id="Cookiebot"
+        src="https://consent.cookiebot.com/uc.js"
+        data-cbid="850d7d52-0bf9-4ee9-ada2-dee8295ccc11"
+        data-blockingmode="auto"
+        strategy="beforeInteractive"
+        type="text/javascript"
+      />
       <body className="font-sans">
         {children}
         <Toaster />
