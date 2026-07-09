@@ -206,7 +206,7 @@ export function ExchangePage() {
     }
 
     if (stage === 'receipt-blocked') {
-      setStage('status');
+      router.push('/');
       return;
     }
 
@@ -564,6 +564,10 @@ export function ExchangePage() {
     setStage('receipt-blocked');
   }
 
+  function handleCompleteReceipt() {
+    router.push('/');
+  }
+
   function renderStatusStage() {
     return (
       <div className={'rounded-[24px] border border-[#d6d6d6] p-5 sm:p-6'}>
@@ -612,12 +616,10 @@ export function ExchangePage() {
   function renderReceiptBlockedStage() {
     return (
       <div className={'rounded-[24px] border border-[#d6d6d6] p-5 sm:p-6'}>
-        <div className={'rounded-[20px] bg-[#fff8e5] p-4 text-[#6f5200]'}>
-          <p className={'text-sm font-semibold uppercase tracking-[0.16em]'}>Receipt pending</p>
-          <h2 className={'mt-2 text-2xl font-semibold tracking-[-0.4px] text-black'}>
-            Cannot share reciept currently because the transfer is still pending, please refer to the note below:-------
-          </h2>
-        </div>
+        <p className={'text-sm font-medium uppercase tracking-[0.16em] text-[#6374df]'}>Receipt pending</p>
+        <h2 className={'mt-2 text-2xl font-semibold tracking-[-0.4px] text-black'}>
+          Cannot share reciept currently because the transfer is still pending, please refer to the note below:-------
+        </h2>
 
         <div
           className={'mt-5 rounded-[18px] border border-[#f3d18a] bg-[#fff8e5] p-4 text-sm leading-6 text-[#6f5200]'}
@@ -704,7 +706,13 @@ This is not a payment, once screenshot has been provided payment will be confirm
                   </Button>
                   <Button
                     disabled={!canContinue}
-                    onClick={stage === 'status' ? handleShareReceipt : undefined}
+                    onClick={
+                      stage === 'status'
+                        ? handleShareReceipt
+                        : stage === 'receipt-blocked'
+                          ? handleCompleteReceipt
+                          : undefined
+                    }
                     type={stage === 'status' || stage === 'receipt-blocked' ? 'button' : 'submit'}
                     className={
                       'h-12 rounded-full bg-[#6374df] px-3 text-sm font-semibold text-white hover:bg-[#5668d8] sm:h-14 sm:text-base'
@@ -715,7 +723,7 @@ This is not a payment, once screenshot has been provided payment will be confirm
                       : stage === 'confirm'
                         ? 'Confirm'
                         : stage === 'receipt-blocked'
-                          ? 'Pending'
+                          ? 'Complete'
                           : 'Share receipt'}
                   </Button>
                 </>
