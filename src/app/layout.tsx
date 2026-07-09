@@ -22,14 +22,16 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={'min-h-full dark'}>
-      <Script
-        id="Cookiebot"
-        src="https://consent.cookiebot.com/uc.js"
-        data-cbid="850d7d52-0bf9-4ee9-ada2-dee8295ccc11"
-        data-blockingmode="auto"
-        strategy="beforeInteractive"
-        type="text/javascript"
-      />
+      <head>
+        {/* eslint-disable-next-line @next/next/no-sync-scripts -- Cookiebot requires this to be the first script in the document head. */}
+        <script
+          id="Cookiebot"
+          src="https://consent.cookiebot.com/uc.js"
+          data-cbid="850d7d52-0bf9-4ee9-ada2-dee8295ccc11"
+          data-blockingmode="auto"
+          type="text/javascript"
+        />
+      </head>
       <body className="font-sans">
         {children}
         <Toaster />
