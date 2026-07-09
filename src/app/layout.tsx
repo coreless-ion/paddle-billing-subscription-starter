@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-sync-scripts -- Cookiebot requires a synchronous script tag in the document head for automatic blocking. */
 import '../styles/globals.css';
 import '../styles/layout.css';
 import { ReactNode } from 'react';
@@ -23,7 +24,13 @@ export default function RootLayout({
   return (
     <html lang="en" className={'min-h-full dark'}>
       <head>
-        <script id="Cookiebot" src="https://consent.cookiebot.com/uc.js" data-cbid="850d7d52-0bf9-4ee9-ada2-dee8295ccc11" data-blockingmode="auto" type="text/javascript"></script>
+        <script
+          id="Cookiebot"
+          src="https://consent.cookiebot.com/uc.js"
+          data-cbid="850d7d52-0bf9-4ee9-ada2-dee8295ccc11"
+          data-blockingmode="auto"
+          type="text/javascript"
+        />
       </head>
       <body className="font-sans">
         {children}
