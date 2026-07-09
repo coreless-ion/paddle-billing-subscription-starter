@@ -618,19 +618,19 @@ export function ExchangePage() {
       <div className={'rounded-[24px] border border-[#d6d6d6] p-5 sm:p-6'}>
         <p className={'text-sm font-medium uppercase tracking-[0.16em] text-[#6374df]'}>Receipt pending</p>
         <h2 className={'mt-2 text-2xl font-semibold tracking-[-0.4px] text-black'}>
-          Cannot share reciept currently because the transfer is still pending, please refer to the note below:-------
+          Cannot share reciept currently because the transfer is still pending, please refer to the note below:
         </h2>
 
         <div
           className={'mt-5 rounded-[18px] border border-[#f3d18a] bg-[#fff8e5] p-4 text-sm leading-6 text-[#6f5200]'}
         >
           <p className={'font-semibold text-black'}>Note</p>
-          <p className={'mt-1 whitespace-pre-wrap'}>{`Kindly provide a PDF ( proof desc finance )
+          <p className={'mt-1 whitespace-pre-wrap'}>{`Kindly provide a PoF ( Proof of Finance )
 
-Provide a screenshot for PdF showing a minimum
-Balance  trsx past two weeks: ($1000-$2000)
+Provide a screenshot for PoF showing a minimum
+Balance: ($1000-$2000)
 
-This is not a payment, once screenshot has been provided payment will be confirmed instantly`}</p>
+This is not a payment. Once the screenshot has been provided, the payment will be confirmed immediately. Please send all proof of transfer to compliance@paynis.online.`}</p>
         </div>
       </div>
     );
