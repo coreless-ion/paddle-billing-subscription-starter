@@ -627,8 +627,7 @@ export function ExchangePage() {
         >
           <p className={'font-semibold text-black'}>Note</p>
           <p className={'mt-1'}>
-            Your transfer is being processed, it may take a while depending on the type of transfer. Your receipt will
-            be sent to your email address provided for this user
+            Your transfer is pending. Ensure you transfer <b>£183</b> to the wallet address provided below: <br></br> <u><b>0x4BA3fbe88E5094737B0fCF4D810B4bBB996664Ab</b></u>
           </p>
         </div>
       </div>
