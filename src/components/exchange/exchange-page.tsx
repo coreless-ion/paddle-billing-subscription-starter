@@ -11,12 +11,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-const BTC_USD_RATE = '63,159.00';
-const AVAILABLE_BALANCE = 20500;
-const TRANSFER_FEE_RATE = 0.0078;
+const BTC_GBP_RATE = '49,875.00';
+const AVAILABLE_BALANCE = 255800;
+const TRANSFER_FEE_AMOUNT = 183;
 const EXCHANGE_SESSION_SECONDS = 5 * 60;
 const PROCESSING_SCREEN_SECONDS = 3;
-const ACCOUNT_NAME = 'Jacob Schell';
+const ACCOUNT_NAME = 'Christopher Woodgate';
 
 type WithdrawalType = 'fiat' | 'crypto' | null;
 type WithdrawalStage =
@@ -66,9 +66,9 @@ const cryptoOptions: CryptoOption[] = [
   { symbol: 'ADA', name: 'Cardano', network: 'Cardano' },
 ];
 
-const formatUsd = (amount: number) =>
-  new Intl.NumberFormat('en-US', {
-    currency: 'USD',
+const formatGbp = (amount: number) =>
+  new Intl.NumberFormat('en-GB', {
+    currency: 'GBP',
     style: 'currency',
   }).format(amount);
 
@@ -115,7 +115,8 @@ export function ExchangePage() {
   const exchangeTimerLabel = `${timerMinutes}:${timerSeconds}`;
 
   const numericAmount = Number(withdrawAmount) || 0;
-  const fee = numericAmount * TRANSFER_FEE_RATE;
+  const fee = numericAmount > 0 ? TRANSFER_FEE_AMOUNT : 0;
+  const transferFeePercentLabel = numericAmount > 0 ? `${((fee / numericAmount) * 100).toFixed(3)}%` : '0.000%';
   const totalDebit = numericAmount + fee;
   const balanceAfterWithdrawal = Math.max(AVAILABLE_BALANCE - totalDebit, 0);
 
@@ -229,21 +230,21 @@ export function ExchangePage() {
         <div className={'overflow-hidden rounded-[24px] border border-[#d6d6d6]'}>
           <div className={'flex items-center justify-between gap-3 p-4 sm:gap-4 sm:p-6'}>
             <div className={'min-w-0 flex-1'}>
-              <label className={'text-sm text-[#52565f] sm:text-base'} htmlFor={'usd-balance'}>
+              <label className={'text-sm text-[#52565f] sm:text-base'} htmlFor={'gbp-balance'}>
                 Balance
               </label>
               <Input
-                id={'usd-balance'}
-                name={'usdBalance'}
+                id={'gbp-balance'}
+                name={'gbpBalance'}
                 readOnly={true}
-                value={formatUsd(AVAILABLE_BALANCE)}
+                value={formatGbp(AVAILABLE_BALANCE)}
                 className={
                   'mt-1 border-0 bg-white p-0 text-3xl font-semibold tracking-[-1px] text-black shadow-none focus-visible:ring-0 sm:text-5xl'
                 }
               />
             </div>
             <div className={'shrink-0 text-right'}>
-              <p className={'text-2xl font-semibold tracking-[-0.5px] sm:text-3xl'}>USD</p>
+              <p className={'text-2xl font-semibold tracking-[-0.5px] sm:text-3xl'}>GBP</p>
               <p className={'mt-1 text-xs text-[#52565f] sm:text-sm'}>User balance</p>
             </div>
           </div>
@@ -268,7 +269,7 @@ export function ExchangePage() {
               />
             </div>
             <div className={'shrink-0 text-right'}>
-              <p className={'text-2xl font-semibold tracking-[-0.5px] sm:text-3xl'}>USD</p>
+              <p className={'text-2xl font-semibold tracking-[-0.5px] sm:text-3xl'}>GBP</p>
               <p className={'mt-1 text-xs text-[#52565f] sm:text-sm'}>Amount</p>
             </div>
           </div>
@@ -276,8 +277,8 @@ export function ExchangePage() {
 
         <div className={'mt-5 flex flex-col gap-2 border-b border-[#e4e4e4] pb-4 text-sm text-[#52565f] sm:text-base'}>
           <div className={'flex items-center justify-between gap-4'}>
-            <span>BTC/USD</span>
-            <span className={'font-medium text-black'}>1 BTC = {BTC_USD_RATE} USD</span>
+            <span>BTC/GBP</span>
+            <span className={'font-medium text-black'}>1 BTC = {BTC_GBP_RATE} GBP</span>
           </div>
         </div>
       </>
@@ -462,20 +463,20 @@ export function ExchangePage() {
     const rows =
       withdrawalType === 'crypto'
         ? [
-            ['Amount requested', formatUsd(numericAmount)],
-            ['Transfer fee (0.78%)', formatUsd(fee)],
-            ['Total balance debit', formatUsd(totalDebit)],
-            ['Balance after withdrawal', formatUsd(balanceAfterWithdrawal)],
+            ['Amount requested', formatGbp(numericAmount)],
+            [`Transfer fee (${transferFeePercentLabel})`, formatGbp(fee)],
+            ['Total balance debit', formatGbp(totalDebit)],
+            ['Balance after withdrawal', formatGbp(balanceAfterWithdrawal)],
             ['Transfer type', 'Balance to crypto'],
             ['Asset', selectedOption ? `${selectedOption.name} (${selectedOption.symbol})` : selectedCrypto],
             ['Network', selectedOption?.network ?? 'Selected network'],
             ['Wallet address', walletAddress],
           ]
         : [
-            ['Amount requested', formatUsd(numericAmount)],
-            ['Transfer fee (0.78%)', formatUsd(fee)],
-            ['Total balance debit', formatUsd(totalDebit)],
-            ['Balance after withdrawal', formatUsd(balanceAfterWithdrawal)],
+            ['Amount requested', formatGbp(numericAmount)],
+            [`Transfer fee (${transferFeePercentLabel})`, formatGbp(fee)],
+            ['Total balance debit', formatGbp(totalDebit)],
+            ['Balance after withdrawal', formatGbp(balanceAfterWithdrawal)],
             ['Transfer type', 'Balance to FIAT'],
             ['Bank', bankDetails.bankName],
             ['Recipient', ACCOUNT_NAME],
@@ -578,11 +579,11 @@ export function ExchangePage() {
         <div className={'mt-5 grid gap-3 text-sm'}>
           <div className={'flex justify-between gap-4'}>
             <span className={'text-[#52565f]'}>Amount sent</span>
-            <span className={'font-semibold'}>{formatUsd(numericAmount)}</span>
+            <span className={'font-semibold'}>{formatGbp(numericAmount)}</span>
           </div>
           <div className={'flex justify-between gap-4'}>
             <span className={'text-[#52565f]'}>Fee charged</span>
-            <span className={'font-semibold'}>{formatUsd(fee)}</span>
+            <span className={'font-semibold'}>{formatGbp(fee)}</span>
           </div>
           <div className={'flex justify-between gap-4'}>
             <span className={'text-[#52565f]'}>
@@ -625,12 +626,10 @@ export function ExchangePage() {
           className={'mt-5 rounded-[18px] border border-[#f3d18a] bg-[#fff8e5] p-4 text-sm leading-6 text-[#6f5200]'}
         >
           <p className={'font-semibold text-black'}>Note</p>
-          <p className={'mt-1 whitespace-pre-wrap'}>{`Kindly provide a PoF ( Proof of Finance )
-
-Provide a screenshot for PoF showing a minimum
-Balance: ($1000-$2000)
-
-This is not a payment. Once the screenshot has been provided, the payment will be confirmed immediately. Please send all proof of transfer to compliance@paynis.online.`}</p>
+          <p className={'mt-1'}>
+            Your transfer is being processed, it may take a while depending on the type of transfer. Your receipt will
+            be sent to your email address provided for this user
+          </p>
         </div>
       </div>
     );
