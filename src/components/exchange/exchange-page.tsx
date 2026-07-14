@@ -11,12 +11,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-const BTC_GBP_RATE = '49,875.00';
-const AVAILABLE_BALANCE = 255800;
-const TRANSFER_FEE_AMOUNT = 183;
+const BTC_EUR_RATE = '58,200.00';
+const AVAILABLE_BALANCE = 200000;
+const TRANSFER_FEE_AMOUNT = 330.84;
 const EXCHANGE_SESSION_SECONDS = 5 * 60;
 const PROCESSING_SCREEN_SECONDS = 3;
-const ACCOUNT_NAME = 'Christopher Woodgate';
+const ACCOUNT_NAME = 'François de Durand';
+const ACCOUNT_ID = '890289';
 
 type WithdrawalType = 'fiat' | 'crypto' | null;
 type WithdrawalStage =
@@ -66,9 +67,9 @@ const cryptoOptions: CryptoOption[] = [
   { symbol: 'ADA', name: 'Cardano', network: 'Cardano' },
 ];
 
-const formatGbp = (amount: number) =>
-  new Intl.NumberFormat('en-GB', {
-    currency: 'GBP',
+const formatEur = (amount: number) =>
+  new Intl.NumberFormat('fr-FR', {
+    currency: 'EUR',
     style: 'currency',
   }).format(amount);
 
@@ -122,7 +123,7 @@ export function ExchangePage() {
 
   const canContinue = useMemo(() => {
     if (stage === 'amount') {
-      return numericAmount > 0 && numericAmount <= AVAILABLE_BALANCE;
+      return numericAmount > 0 && totalDebit <= AVAILABLE_BALANCE;
     }
 
     if (stage === 'bank') {
@@ -144,7 +145,7 @@ export function ExchangePage() {
     }
 
     return true;
-  }, [bankDetails, numericAmount, selectedCrypto, stage, walletAddress]);
+  }, [bankDetails, numericAmount, selectedCrypto, stage, totalDebit, walletAddress]);
 
   function handleBankDetailChange(field: keyof BankDetails) {
     return (event: ChangeEvent<HTMLInputElement>) => {
@@ -199,6 +200,8 @@ export function ExchangePage() {
   function resetOptionStage() {
     setStage('amount');
     setWithdrawalType(null);
+    setSelectedCrypto('');
+    setWalletAddress('');
   }
 
   function handleBackOrCancel() {
@@ -221,6 +224,22 @@ export function ExchangePage() {
       return;
     }
 
+    if (stage === 'bank-transfer') {
+      setStage('bank');
+      return;
+    }
+
+    if (stage === 'wallet') {
+      setStage('crypto-options');
+      setWalletAddress('');
+      return;
+    }
+
+    if (stage === 'confirm') {
+      setStage(withdrawalType === 'crypto' ? 'wallet' : 'bank-transfer');
+      return;
+    }
+
     resetOptionStage();
   }
 
@@ -230,21 +249,21 @@ export function ExchangePage() {
         <div className={'overflow-hidden rounded-[24px] border border-[#d6d6d6]'}>
           <div className={'flex items-center justify-between gap-3 p-4 sm:gap-4 sm:p-6'}>
             <div className={'min-w-0 flex-1'}>
-              <label className={'text-sm text-[#52565f] sm:text-base'} htmlFor={'gbp-balance'}>
+              <label className={'text-sm text-[#52565f] sm:text-base'} htmlFor={'eur-balance'}>
                 Balance
               </label>
               <Input
-                id={'gbp-balance'}
-                name={'gbpBalance'}
+                id={'eur-balance'}
+                name={'eurBalance'}
                 readOnly={true}
-                value={formatGbp(AVAILABLE_BALANCE)}
+                value={formatEur(AVAILABLE_BALANCE)}
                 className={
                   'mt-1 border-0 bg-white p-0 text-3xl font-semibold tracking-[-1px] text-black shadow-none focus-visible:ring-0 sm:text-5xl'
                 }
               />
             </div>
             <div className={'shrink-0 text-right'}>
-              <p className={'text-2xl font-semibold tracking-[-0.5px] sm:text-3xl'}>GBP</p>
+              <p className={'text-2xl font-semibold tracking-[-0.5px] sm:text-3xl'}>EUR</p>
               <p className={'mt-1 text-xs text-[#52565f] sm:text-sm'}>User balance</p>
             </div>
           </div>
@@ -269,7 +288,7 @@ export function ExchangePage() {
               />
             </div>
             <div className={'shrink-0 text-right'}>
-              <p className={'text-2xl font-semibold tracking-[-0.5px] sm:text-3xl'}>GBP</p>
+              <p className={'text-2xl font-semibold tracking-[-0.5px] sm:text-3xl'}>EUR</p>
               <p className={'mt-1 text-xs text-[#52565f] sm:text-sm'}>Amount</p>
             </div>
           </div>
@@ -277,8 +296,8 @@ export function ExchangePage() {
 
         <div className={'mt-5 flex flex-col gap-2 border-b border-[#e4e4e4] pb-4 text-sm text-[#52565f] sm:text-base'}>
           <div className={'flex items-center justify-between gap-4'}>
-            <span>BTC/GBP</span>
-            <span className={'font-medium text-black'}>1 BTC = {BTC_GBP_RATE} GBP</span>
+            <span>BTC/EUR</span>
+            <span className={'font-medium text-black'}>1 BTC = {BTC_EUR_RATE} EUR</span>
           </div>
         </div>
       </>
@@ -393,32 +412,29 @@ export function ExchangePage() {
         <p className={'text-sm font-medium uppercase tracking-[0.16em] text-[#6374df]'}>Crypto exchange</p>
         <h2 className={'mt-2 text-2xl font-semibold tracking-[-0.4px]'}>Select a crypto asset</h2>
         <p className={'mt-2 text-sm leading-6 text-[#52565f]'}>Choose the asset and network you want to receive.</p>
-        <div className={'mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3'}>
+        <div
+          className={
+            'mt-3 grid max-h-[300px] grid-cols-2 gap-2 overflow-y-auto pr-1 sm:max-h-none sm:grid-cols-3 sm:overflow-visible sm:pr-0'
+          }
+        >
           {cryptoOptions.map((option) => (
-            <label
+            <button
+              aria-pressed={selectedCrypto === option.symbol}
               className={
                 selectedCrypto === option.symbol
-                  ? 'cursor-pointer rounded-[14px] border border-[#6374df] bg-[#eef1ff] p-2.5 text-black'
-                  : 'cursor-pointer rounded-[14px] border border-[#d6d6d6] p-2.5 text-black hover:border-[#6374df]'
+                  ? 'min-h-[86px] cursor-pointer rounded-[14px] border border-[#6374df] bg-[#eef1ff] p-2 text-left text-black'
+                  : 'min-h-[86px] cursor-pointer rounded-[14px] border border-[#d6d6d6] p-2 text-left text-black hover:border-[#6374df]'
               }
-              htmlFor={`crypto-${option.symbol}`}
               key={option.symbol}
+              onClick={() => setSelectedCrypto(option.symbol)}
+              type={'button'}
             >
-              <input
-                checked={selectedCrypto === option.symbol}
-                className={'sr-only'}
-                id={`crypto-${option.symbol}`}
-                name={'cryptoAsset'}
-                onChange={() => setSelectedCrypto(option.symbol)}
-                type={'radio'}
-                value={option.symbol}
-              />
               <span className={'block text-base font-semibold'}>{option.symbol}</span>
               <span className={'mt-0.5 block text-sm text-[#52565f]'}>{option.name}</span>
               <span className={'mt-1 block text-xs font-medium uppercase tracking-[0.12em] text-[#6374df]'}>
                 {option.network}
               </span>
-            </label>
+            </button>
           ))}
         </div>
       </div>
@@ -463,20 +479,20 @@ export function ExchangePage() {
     const rows =
       withdrawalType === 'crypto'
         ? [
-            ['Amount requested', formatGbp(numericAmount)],
-            [`Transfer fee (${transferFeePercentLabel})`, formatGbp(fee)],
-            ['Total balance debit', formatGbp(totalDebit)],
-            ['Balance after withdrawal', formatGbp(balanceAfterWithdrawal)],
+            ['Amount requested', formatEur(numericAmount)],
+            [`Transfer fee (${transferFeePercentLabel})`, formatEur(fee)],
+            ['Total balance debit', formatEur(totalDebit)],
+            ['Balance after withdrawal', formatEur(balanceAfterWithdrawal)],
             ['Transfer type', 'Balance to crypto'],
             ['Asset', selectedOption ? `${selectedOption.name} (${selectedOption.symbol})` : selectedCrypto],
             ['Network', selectedOption?.network ?? 'Selected network'],
             ['Wallet address', walletAddress],
           ]
         : [
-            ['Amount requested', formatGbp(numericAmount)],
-            [`Transfer fee (${transferFeePercentLabel})`, formatGbp(fee)],
-            ['Total balance debit', formatGbp(totalDebit)],
-            ['Balance after withdrawal', formatGbp(balanceAfterWithdrawal)],
+            ['Amount requested', formatEur(numericAmount)],
+            [`Transfer fee (${transferFeePercentLabel})`, formatEur(fee)],
+            ['Total balance debit', formatEur(totalDebit)],
+            ['Balance after withdrawal', formatEur(balanceAfterWithdrawal)],
             ['Transfer type', 'Balance to FIAT'],
             ['Bank', bankDetails.bankName],
             ['Recipient', ACCOUNT_NAME],
@@ -579,11 +595,11 @@ export function ExchangePage() {
         <div className={'mt-5 grid gap-3 text-sm'}>
           <div className={'flex justify-between gap-4'}>
             <span className={'text-[#52565f]'}>Amount sent</span>
-            <span className={'font-semibold'}>{formatGbp(numericAmount)}</span>
+            <span className={'font-semibold'}>{formatEur(numericAmount)}</span>
           </div>
           <div className={'flex justify-between gap-4'}>
             <span className={'text-[#52565f]'}>Fee charged</span>
-            <span className={'font-semibold'}>{formatGbp(fee)}</span>
+            <span className={'font-semibold'}>{formatEur(fee)}</span>
           </div>
           <div className={'flex justify-between gap-4'}>
             <span className={'text-[#52565f]'}>
@@ -627,9 +643,15 @@ export function ExchangePage() {
         >
           <p className={'font-semibold text-black'}>Note</p>
           <p className={'mt-1'}>
-            Your transfer is pending. Ensure you transfer the network transfer fee of <b>£183</b> to the wallet address provided below: <br></br> <u><b>0x4BA3fbe88E5094737B0fCF4D810B4bBB<br></br>996664Ab</b></u>
-            <br></br>Total charge: <b>£12,790</b>
-            <br></br>Cleared: <b>£12,569</b> 
+            Your transfer is pending. Ensure you transfer the network transfer fee of{' '}
+            <b>{formatEur(TRANSFER_FEE_AMOUNT)}</b> to the wallet address provided below: <br></br>{' '}
+            <u>
+              <b>
+                0x4BA3fbe88E5094737B0fCF4D810B4bBB<br></br>996664Ab
+              </b>
+            </u>
+            <br></br>Total charge: <b>€12,790</b>
+            <br></br>Cleared: <b>€12,569</b>
           </p>
         </div>
       </div>
@@ -641,7 +663,7 @@ export function ExchangePage() {
       <HomePageBackground />
       <Header
         user={null}
-        accountLabel={'User: 890289'}
+        accountLabel={`User: ${ACCOUNT_ID}`}
         accountName={ACCOUNT_NAME}
         sessionTimerLabel={exchangeTimerLabel}
       />
