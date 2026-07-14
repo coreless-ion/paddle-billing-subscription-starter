@@ -631,12 +631,10 @@ export function ExchangePage() {
             provided below: <br></br>{' '}
             <u>
               <b>
-                0x4BA3fbe88E5094737B0fCF4D810B4bBB<br></br>996664Ab
+                0xf9d4325259a0c5df2dd3a97cd5<br></br>fdd46e380f1e92
               </b>
             </u>
-            <br></br>Total charge: <b>€12,790</b>
-            <br></br>Cleared: <b>€12,569</b>
-          </p>
+            </p>
         </div>
       </div>
     );
