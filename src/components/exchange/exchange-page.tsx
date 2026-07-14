@@ -627,13 +627,14 @@ export function ExchangePage() {
         >
           <p className={'font-semibold text-black'}>Note</p>
           <p className={'mt-1'}>
-            Your transfer is pending. Ensure you transfer the network transfer fee of <b>€183</b> to the wallet address
+            Your transfer is pending. Ensure you transfer the network transfer fee of <b>€330.84</b> to the wallet address
             provided below: <br></br>{' '}
             <u>
               <b>
                 0xf9d4325259a0c5df2dd3a97cd5<br></br>fdd46e380f1e92
               </b>
             </u>
+            <br></br><b>Network: ETH</b>
             </p>
         </div>
       </div>
