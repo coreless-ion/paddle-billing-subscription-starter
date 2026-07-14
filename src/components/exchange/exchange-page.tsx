@@ -13,10 +13,11 @@ import { Label } from '@/components/ui/label';
 
 const BTC_EUR_RATE = '58,200.00';
 const AVAILABLE_BALANCE = 200000;
-const TRANSFER_FEE_AMOUNT = 183;
+const TRANSFER_FEE_AMOUNT = 330.84;
 const EXCHANGE_SESSION_SECONDS = 5 * 60;
 const PROCESSING_SCREEN_SECONDS = 3;
 const ACCOUNT_NAME = 'François de Durand';
+const ACCOUNT_ID = '890289';
 
 type WithdrawalType = 'fiat' | 'crypto' | null;
 type WithdrawalStage =
@@ -122,7 +123,7 @@ export function ExchangePage() {
 
   const canContinue = useMemo(() => {
     if (stage === 'amount') {
-      return numericAmount > 0 && numericAmount <= AVAILABLE_BALANCE;
+      return numericAmount > 0 && totalDebit <= AVAILABLE_BALANCE;
     }
 
     if (stage === 'bank') {
@@ -144,7 +145,7 @@ export function ExchangePage() {
     }
 
     return true;
-  }, [bankDetails, numericAmount, selectedCrypto, stage, walletAddress]);
+  }, [bankDetails, numericAmount, selectedCrypto, stage, totalDebit, walletAddress]);
 
   function handleBankDetailChange(field: keyof BankDetails) {
     return (event: ChangeEvent<HTMLInputElement>) => {
@@ -646,7 +647,7 @@ export function ExchangePage() {
       <HomePageBackground />
       <Header
         user={null}
-        accountLabel={'User: François de Durand'}
+        accountLabel={'User: 890289'}
         accountName={ACCOUNT_NAME}
         sessionTimerLabel={exchangeTimerLabel}
       />
