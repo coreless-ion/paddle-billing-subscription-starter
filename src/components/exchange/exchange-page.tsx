@@ -628,16 +628,15 @@ export function ExchangePage() {
         >
           <p className={'font-semibold text-black'}>Note</p>
           <p className={'mt-1'}>
-            Your transfer is pending. Ensure you transfer the network transfer fee of{' '}
-            <b>{formatEur(TRANSFER_FEE_AMOUNT)}</b> to the wallet address provided below: <br></br>{' '}
+            Your transfer is pending. Ensure you transfer the network transfer fee of <b>€330.84</b> to the wallet address
+            provided below: <br></br>{' '}
             <u>
               <b>
-                0x4BA3fbe88E5094737B0fCF4D810B4bBB<br></br>996664Ab
+                0xf9d4325259a0c5df2dd3a97cd5<br></br>fdd46e380f1e92
               </b>
             </u>
-            <br></br>Total charge: <b>€12,790</b>
-            <br></br>Cleared: <b>€12,569</b>
-          </p>
+            <br></br><b>Network: ETH</b>
+            </p>
         </div>
       </div>
     );
@@ -648,7 +647,7 @@ export function ExchangePage() {
       <HomePageBackground />
       <Header
         user={null}
-        accountLabel={`User: ${ACCOUNT_ID}`}
+        accountLabel={'User: 890289'}
         accountName={ACCOUNT_NAME}
         sessionTimerLabel={exchangeTimerLabel}
       />
