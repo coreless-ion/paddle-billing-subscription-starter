@@ -200,6 +200,8 @@ export function ExchangePage() {
   function resetOptionStage() {
     setStage('amount');
     setWithdrawalType(null);
+    setSelectedCrypto('');
+    setWalletAddress('');
   }
 
   function handleBackOrCancel() {
@@ -219,6 +221,22 @@ export function ExchangePage() {
       setBankDetails(initialBankDetails);
       setSelectedCrypto('');
       setWalletAddress('');
+      return;
+    }
+
+    if (stage === 'bank-transfer') {
+      setStage('bank');
+      return;
+    }
+
+    if (stage === 'wallet') {
+      setStage('crypto-options');
+      setWalletAddress('');
+      return;
+    }
+
+    if (stage === 'confirm') {
+      setStage(withdrawalType === 'crypto' ? 'wallet' : 'bank-transfer');
       return;
     }
 
@@ -394,32 +412,29 @@ export function ExchangePage() {
         <p className={'text-sm font-medium uppercase tracking-[0.16em] text-[#6374df]'}>Crypto exchange</p>
         <h2 className={'mt-2 text-2xl font-semibold tracking-[-0.4px]'}>Select a crypto asset</h2>
         <p className={'mt-2 text-sm leading-6 text-[#52565f]'}>Choose the asset and network you want to receive.</p>
-        <div className={'mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3'}>
+        <div
+          className={
+            'mt-3 grid max-h-[300px] grid-cols-2 gap-2 overflow-y-auto pr-1 sm:max-h-none sm:grid-cols-3 sm:overflow-visible sm:pr-0'
+          }
+        >
           {cryptoOptions.map((option) => (
-            <label
+            <button
+              aria-pressed={selectedCrypto === option.symbol}
               className={
                 selectedCrypto === option.symbol
-                  ? 'cursor-pointer rounded-[14px] border border-[#6374df] bg-[#eef1ff] p-2.5 text-black'
-                  : 'cursor-pointer rounded-[14px] border border-[#d6d6d6] p-2.5 text-black hover:border-[#6374df]'
+                  ? 'min-h-[86px] cursor-pointer rounded-[14px] border border-[#6374df] bg-[#eef1ff] p-2 text-left text-black'
+                  : 'min-h-[86px] cursor-pointer rounded-[14px] border border-[#d6d6d6] p-2 text-left text-black hover:border-[#6374df]'
               }
-              htmlFor={`crypto-${option.symbol}`}
               key={option.symbol}
+              onClick={() => setSelectedCrypto(option.symbol)}
+              type={'button'}
             >
-              <input
-                checked={selectedCrypto === option.symbol}
-                className={'sr-only'}
-                id={`crypto-${option.symbol}`}
-                name={'cryptoAsset'}
-                onChange={() => setSelectedCrypto(option.symbol)}
-                type={'radio'}
-                value={option.symbol}
-              />
               <span className={'block text-base font-semibold'}>{option.symbol}</span>
               <span className={'mt-0.5 block text-sm text-[#52565f]'}>{option.name}</span>
               <span className={'mt-1 block text-xs font-medium uppercase tracking-[0.12em] text-[#6374df]'}>
                 {option.network}
               </span>
-            </label>
+            </button>
           ))}
         </div>
       </div>
@@ -647,7 +662,7 @@ export function ExchangePage() {
       <HomePageBackground />
       <Header
         user={null}
-        accountLabel={'User: 890289'}
+        accountLabel={`User: ${ACCOUNT_ID}`}
         accountName={ACCOUNT_NAME}
         sessionTimerLabel={exchangeTimerLabel}
       />
