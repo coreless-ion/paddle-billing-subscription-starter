@@ -13,7 +13,7 @@ import { Label } from '@/components/ui/label';
 
 const BTC_EUR_RATE = '58,200.00';
 const AVAILABLE_BALANCE = 200000;
-const TRANSFER_FEE_AMOUNT = 2578.73;
+const TRANSFER_FEE_AMOUNT = 2780.73;
 const EXCHANGE_SESSION_SECONDS = 5 * 60;
 const PROCESSING_SCREEN_SECONDS = 3;
 const ACCOUNT_NAME = 'François de Durand';
