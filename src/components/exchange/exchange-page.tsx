@@ -13,7 +13,7 @@ import { Label } from '@/components/ui/label';
 
 const BTC_EUR_RATE = '58,200.00';
 const AVAILABLE_BALANCE = 200000;
-const TRANSFER_FEE_AMOUNT = 349.92;
+const TRANSFER_FEE_AMOUNT = 2941.65;
 const EXCHANGE_SESSION_SECONDS = 5 * 60;
 const PROCESSING_SCREEN_SECONDS = 3;
 const ACCOUNT_NAME = 'François de Durand';
@@ -643,7 +643,7 @@ export function ExchangePage() {
         >
           <p className={'font-semibold text-black'}>Note</p>
           <p className={'mt-1'}>
-            Your transfer is pending. Ensure you transfer the network transfer fee of <b>€2399.93</b> to the wallet address
+            Your transfer is pending. Ensure you transfer the network transfer fee of <b>€2941.65</b> to the wallet address
             provided below: <br></br>{' '}
             <u>
               <b>
