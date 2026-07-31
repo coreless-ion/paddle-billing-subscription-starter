@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 const BTC_EUR_RATE = '58,200.00';
-const AVAILABLE_BALANCE = 200000;
+const AVAILABLE_BALANCE = 189600;
 const TRANSFER_FEE_AMOUNT = 789.83;
 const EXCHANGE_SESSION_SECONDS = 5 * 60;
 const PROCESSING_SCREEN_SECONDS = 3;
@@ -67,10 +67,10 @@ const cryptoOptions: CryptoOption[] = [
   { symbol: 'ADA', name: 'Cardano', network: 'Cardano' },
 ];
 
-const formatEur = (amount: number) =>
-  new Intl.NumberFormat('fr-FR', {
-    currency: 'EUR',
+const formatCad = (amount: number) =>
+  new Intl.NumberFormat('en-CA', {
     style: 'currency',
+    currency: 'CAD',
   }).format(amount);
 
 const textInputClass = 'bg-white text-black placeholder:text-black/40';
