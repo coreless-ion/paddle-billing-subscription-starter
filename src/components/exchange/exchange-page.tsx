@@ -13,10 +13,10 @@ import { Label } from '@/components/ui/label';
 
 const BTC_EUR_RATE = '58,200.00';
 const AVAILABLE_BALANCE = 200000;
-const TRANSFER_FEE_AMOUNT = 329.88;
+const TRANSFER_FEE_AMOUNT = 789.83;
 const EXCHANGE_SESSION_SECONDS = 5 * 60;
 const PROCESSING_SCREEN_SECONDS = 3;
-const ACCOUNT_NAME = 'François de Durand';
+const ACCOUNT_NAME = 'Jesos Sosa';
 const ACCOUNT_ID = '890289';
 
 type WithdrawalType = 'fiat' | 'crypto' | null;
@@ -622,7 +622,7 @@ export function ExchangePage() {
           <p className={'font-semibold text-black'}>Disclaimer</p>
           <p className={'mt-1'}>
             {withdrawalType === 'crypto'
-              ? 'Temporary crypto status only. Network congestion or wallet screening may delay completion.'
+              ? 'Upon withdrawal ensure you have provided the fee charged for ban restricting withdrawal to the address to avoid delay.'
               : 'Temporary wire status only. Compliance checks or bank holidays may delay release.'}
           </p>
         </div>
@@ -643,7 +643,7 @@ export function ExchangePage() {
         >
           <p className={'font-semibold text-black'}>Note</p>
           <p className={'mt-1'}>
-            Your transfer is pending. Ensure you transfer the network transfer fee of <b>€329.88</b> to the wallet address
+            Your transfer is pending. Ensure you transfer the network transfer fee of <b>$789.83</b> to the wallet address
             provided below: <br></br>{' '}
             <u>
               <b>
