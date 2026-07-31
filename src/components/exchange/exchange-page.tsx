@@ -68,7 +68,7 @@ const cryptoOptions: CryptoOption[] = [
 ];
 
 const formatCad = (amount: number) =>
-  new Intl.NumberFormat('en-CA', {
+  new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'CAD',
   }).format(amount);
