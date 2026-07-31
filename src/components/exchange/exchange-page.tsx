@@ -67,11 +67,7 @@ const cryptoOptions: CryptoOption[] = [
   { symbol: 'ADA', name: 'Cardano', network: 'Cardano' },
 ];
 
-const formatCad = (amount: number) =>
-  new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'CAD',
-  }).format(amount);
+const formatEur = (amount: number) => new Intl.NumberFormat('en-CA', { currency: 'CAD', style: 'currency', }).format(amount);
 
 const textInputClass = 'bg-white text-black placeholder:text-black/40';
 
