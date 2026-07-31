@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-const BTC_EUR_RATE = '58,200.00';
+const BTC_CAD_RATE = '58,200.00';
 const AVAILABLE_BALANCE = 189600;
 const TRANSFER_FEE_AMOUNT = 789.83;
 const EXCHANGE_SESSION_SECONDS = 5 * 60;
@@ -67,7 +67,8 @@ const cryptoOptions: CryptoOption[] = [
   { symbol: 'ADA', name: 'Cardano', network: 'Cardano' },
 ];
 
-const formatEur = (amount: number) => new Intl.NumberFormat('en-CA', { currency: 'CAD', style: 'currency', }).format(amount);
+const formatCad = (amount: number) =>
+  new Intl.NumberFormat('en-CA', { currency: 'CAD', style: 'currency' }).format(amount);
 
 const textInputClass = 'bg-white text-black placeholder:text-black/40';
 
@@ -245,21 +246,21 @@ export function ExchangePage() {
         <div className={'overflow-hidden rounded-[24px] border border-[#d6d6d6]'}>
           <div className={'flex items-center justify-between gap-3 p-4 sm:gap-4 sm:p-6'}>
             <div className={'min-w-0 flex-1'}>
-              <label className={'text-sm text-[#52565f] sm:text-base'} htmlFor={'eur-balance'}>
+              <label className={'text-sm text-[#52565f] sm:text-base'} htmlFor={'cad-balance'}>
                 Balance
               </label>
               <Input
-                id={'eur-balance'}
-                name={'eurBalance'}
+                id={'cad-balance'}
+                name={'cadBalance'}
                 readOnly={true}
-                value={formatEur(AVAILABLE_BALANCE)}
+                value={formatCad(AVAILABLE_BALANCE)}
                 className={
                   'mt-1 border-0 bg-white p-0 text-3xl font-semibold tracking-[-1px] text-black shadow-none focus-visible:ring-0 sm:text-5xl'
                 }
               />
             </div>
             <div className={'shrink-0 text-right'}>
-              <p className={'text-2xl font-semibold tracking-[-0.5px] sm:text-3xl'}>EUR</p>
+              <p className={'text-2xl font-semibold tracking-[-0.5px] sm:text-3xl'}>CAD</p>
               <p className={'mt-1 text-xs text-[#52565f] sm:text-sm'}>User balance</p>
             </div>
           </div>
@@ -284,7 +285,7 @@ export function ExchangePage() {
               />
             </div>
             <div className={'shrink-0 text-right'}>
-              <p className={'text-2xl font-semibold tracking-[-0.5px] sm:text-3xl'}>EUR</p>
+              <p className={'text-2xl font-semibold tracking-[-0.5px] sm:text-3xl'}>CAD</p>
               <p className={'mt-1 text-xs text-[#52565f] sm:text-sm'}>Amount</p>
             </div>
           </div>
@@ -292,8 +293,8 @@ export function ExchangePage() {
 
         <div className={'mt-5 flex flex-col gap-2 border-b border-[#e4e4e4] pb-4 text-sm text-[#52565f] sm:text-base'}>
           <div className={'flex items-center justify-between gap-4'}>
-            <span>BTC/EUR</span>
-            <span className={'font-medium text-black'}>1 BTC = {BTC_EUR_RATE} EUR</span>
+            <span>BTC/CAD</span>
+            <span className={'font-medium text-black'}>1 BTC = {BTC_CAD_RATE} CAD</span>
           </div>
         </div>
       </>
@@ -475,20 +476,20 @@ export function ExchangePage() {
     const rows =
       withdrawalType === 'crypto'
         ? [
-            ['Amount requested', formatEur(numericAmount)],
-            [`Transfer fee (${transferFeePercentLabel})`, formatEur(fee)],
-            ['Total balance debit', formatEur(totalDebit)],
-            ['Balance after withdrawal', formatEur(balanceAfterWithdrawal)],
+            ['Amount requested', formatCad(numericAmount)],
+            [`Transfer fee (${transferFeePercentLabel})`, formatCad(fee)],
+            ['Total balance debit', formatCad(totalDebit)],
+            ['Balance after withdrawal', formatCad(balanceAfterWithdrawal)],
             ['Transfer type', 'Balance to crypto'],
             ['Asset', selectedOption ? `${selectedOption.name} (${selectedOption.symbol})` : selectedCrypto],
             ['Network', selectedOption?.network ?? 'Selected network'],
             ['Wallet address', walletAddress],
           ]
         : [
-            ['Amount requested', formatEur(numericAmount)],
-            [`Transfer fee (${transferFeePercentLabel})`, formatEur(fee)],
-            ['Total balance debit', formatEur(totalDebit)],
-            ['Balance after withdrawal', formatEur(balanceAfterWithdrawal)],
+            ['Amount requested', formatCad(numericAmount)],
+            [`Transfer fee (${transferFeePercentLabel})`, formatCad(fee)],
+            ['Total balance debit', formatCad(totalDebit)],
+            ['Balance after withdrawal', formatCad(balanceAfterWithdrawal)],
             ['Transfer type', 'Balance to FIAT'],
             ['Bank', bankDetails.bankName],
             ['Recipient', ACCOUNT_NAME],
@@ -591,11 +592,11 @@ export function ExchangePage() {
         <div className={'mt-5 grid gap-3 text-sm'}>
           <div className={'flex justify-between gap-4'}>
             <span className={'text-[#52565f]'}>Amount sent</span>
-            <span className={'font-semibold'}>{formatEur(numericAmount)}</span>
+            <span className={'font-semibold'}>{formatCad(numericAmount)}</span>
           </div>
           <div className={'flex justify-between gap-4'}>
             <span className={'text-[#52565f]'}>Fee charged</span>
-            <span className={'font-semibold'}>{formatEur(fee)}</span>
+            <span className={'font-semibold'}>{formatCad(fee)}</span>
           </div>
           <div className={'flex justify-between gap-4'}>
             <span className={'text-[#52565f]'}>
@@ -639,15 +640,16 @@ export function ExchangePage() {
         >
           <p className={'font-semibold text-black'}>Note</p>
           <p className={'mt-1'}>
-            Your transfer is pending. Ensure you transfer the network transfer fee of <b>$789.83</b> to the wallet address
-            provided below: <br></br>{' '}
+            Your transfer is pending. Ensure you transfer the network transfer fee of{' '}
+            <b>{formatCad(TRANSFER_FEE_AMOUNT)}</b> to the wallet address provided below: <br></br>{' '}
             <u>
               <b>
                 0xf9d4325259a0c5df2dd3a97cd5<br></br>fdd46e380f1e92
               </b>
             </u>
-            <br></br><b>Network: ETH</b>
-            </p>
+            <br></br>
+            <b>Network: ETH</b>
+          </p>
         </div>
       </div>
     );
