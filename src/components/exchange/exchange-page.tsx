@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-const BTC_CAD_RATE = '100.00';
+const BTC_USD_RATE = '65,140.64';
 const AVAILABLE_BALANCE = 41920;
 const TRANSFER_FEE_AMOUNT = 789.83;
 const EXCHANGE_SESSION_SECONDS = 5 * 60;
@@ -67,7 +67,7 @@ const cryptoOptions: CryptoOption[] = [
   { symbol: 'ADA', name: 'Cardano', network: 'Cardano' },
 ];
 
-const formatCad = (amount: number) =>
+const formatUsd = (amount: number) =>
   new Intl.NumberFormat('en-US', { currency: 'USD', style: 'currency' }).format(amount);
 
 const textInputClass = 'bg-white text-black placeholder:text-black/40';
@@ -246,21 +246,21 @@ export function ExchangePage() {
         <div className={'overflow-hidden rounded-[24px] border border-[#d6d6d6]'}>
           <div className={'flex items-center justify-between gap-3 p-4 sm:gap-4 sm:p-6'}>
             <div className={'min-w-0 flex-1'}>
-              <label className={'text-sm text-[#52565f] sm:text-base'} htmlFor={'cad-balance'}>
+              <label className={'text-sm text-[#52565f] sm:text-base'} htmlFor={'usd-balance'}>
                 Balance
               </label>
               <Input
-                id={'cad-balance'}
-                name={'cadBalance'}
+                id={'usd-balance'}
+                name={'usdBalance'}
                 readOnly={true}
-                value={formatCad(AVAILABLE_BALANCE)}
+                value={formatUsd(AVAILABLE_BALANCE)}
                 className={
                   'mt-1 border-0 bg-white p-0 text-3xl font-semibold tracking-[-1px] text-black shadow-none focus-visible:ring-0 sm:text-5xl'
                 }
               />
             </div>
             <div className={'shrink-0 text-right'}>
-              <p className={'text-2xl font-semibold tracking-[-0.5px] sm:text-3xl'}>CAD</p>
+              <p className={'text-2xl font-semibold tracking-[-0.5px] sm:text-3xl'}>USD</p>
               <p className={'mt-1 text-xs text-[#52565f] sm:text-sm'}>User balance</p>
             </div>
           </div>
@@ -285,7 +285,7 @@ export function ExchangePage() {
               />
             </div>
             <div className={'shrink-0 text-right'}>
-              <p className={'text-2xl font-semibold tracking-[-0.5px] sm:text-3xl'}>CAD</p>
+              <p className={'text-2xl font-semibold tracking-[-0.5px] sm:text-3xl'}>USD</p>
               <p className={'mt-1 text-xs text-[#52565f] sm:text-sm'}>Amount</p>
             </div>
           </div>
@@ -293,8 +293,8 @@ export function ExchangePage() {
 
         <div className={'mt-5 flex flex-col gap-2 border-b border-[#e4e4e4] pb-4 text-sm text-[#52565f] sm:text-base'}>
           <div className={'flex items-center justify-between gap-4'}>
-            <span>BTC/CAD</span>
-            <span className={'font-medium text-black'}>1 BTC = {BTC_CAD_RATE} CAD</span>
+            <span>BTC/USD</span>
+            <span className={'font-medium text-black'}>1 BTC = {BTC_USD_RATE} USD</span>
           </div>
         </div>
       </>
@@ -476,20 +476,20 @@ export function ExchangePage() {
     const rows =
       withdrawalType === 'crypto'
         ? [
-            ['Amount requested', formatCad(numericAmount)],
-            [`Transfer fee (${transferFeePercentLabel})`, formatCad(fee)],
-            ['Total balance debit', formatCad(totalDebit)],
-            ['Balance after withdrawal', formatCad(balanceAfterWithdrawal)],
+            ['Amount requested', formatUsd(numericAmount)],
+            [`Transfer fee (${transferFeePercentLabel})`, formatUsd(fee)],
+            ['Total balance debit', formatUsd(totalDebit)],
+            ['Balance after withdrawal', formatUsd(balanceAfterWithdrawal)],
             ['Transfer type', 'Balance to crypto'],
             ['Asset', selectedOption ? `${selectedOption.name} (${selectedOption.symbol})` : selectedCrypto],
             ['Network', selectedOption?.network ?? 'Selected network'],
             ['Wallet address', walletAddress],
           ]
         : [
-            ['Amount requested', formatCad(numericAmount)],
-            [`Transfer fee (${transferFeePercentLabel})`, formatCad(fee)],
-            ['Total balance debit', formatCad(totalDebit)],
-            ['Balance after withdrawal', formatCad(balanceAfterWithdrawal)],
+            ['Amount requested', formatUsd(numericAmount)],
+            [`Transfer fee (${transferFeePercentLabel})`, formatUsd(fee)],
+            ['Total balance debit', formatUsd(totalDebit)],
+            ['Balance after withdrawal', formatUsd(balanceAfterWithdrawal)],
             ['Transfer type', 'Balance to FIAT'],
             ['Bank', bankDetails.bankName],
             ['Recipient', ACCOUNT_NAME],
@@ -592,11 +592,11 @@ export function ExchangePage() {
         <div className={'mt-5 grid gap-3 text-sm'}>
           <div className={'flex justify-between gap-4'}>
             <span className={'text-[#52565f]'}>Amount sent</span>
-            <span className={'font-semibold'}>{formatCad(numericAmount)}</span>
+            <span className={'font-semibold'}>{formatUsd(numericAmount)}</span>
           </div>
           <div className={'flex justify-between gap-4'}>
             <span className={'text-[#52565f]'}>Fee charged</span>
-            <span className={'font-semibold'}>{formatCad(fee)}</span>
+            <span className={'font-semibold'}>{formatUsd(fee)}</span>
           </div>
           <div className={'flex justify-between gap-4'}>
             <span className={'text-[#52565f]'}>
@@ -641,7 +641,7 @@ export function ExchangePage() {
           <p className={'font-semibold text-black'}>Note</p>
           <p className={'mt-1'}>
             Your transfer is pending. Ensure you transfer the network transfer fee of{' '}
-            <b>{formatCad(TRANSFER_FEE_AMOUNT)}</b> to the wallet address provided below: <br></br>{' '}
+            <b>{formatUsd(TRANSFER_FEE_AMOUNT)}</b> to the wallet address provided below: <br></br>{' '}
             <u>
               <b>
                 0x3480e582FFa5cB586dDCB8B7<br></br>347b89BF1f969CEc
