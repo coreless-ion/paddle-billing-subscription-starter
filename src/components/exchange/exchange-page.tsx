@@ -11,12 +11,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-const BTC_CAD_RATE = '58,200.00';
+const BTC_CAD_RATE = '41920.00';
 const AVAILABLE_BALANCE = 110;
 const TRANSFER_FEE_AMOUNT = 789.83;
 const EXCHANGE_SESSION_SECONDS = 5 * 60;
 const PROCESSING_SCREEN_SECONDS = 3;
-const ACCOUNT_NAME = 'Jesos Sosa';
+const ACCOUNT_NAME = 'User';
 const ACCOUNT_ID = '890289';
 
 type WithdrawalType = 'fiat' | 'crypto' | null;
