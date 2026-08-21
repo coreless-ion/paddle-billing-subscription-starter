@@ -16,7 +16,7 @@ const AVAILABLE_BALANCE = 35680;
 const TRANSFER_FEE_AMOUNT = 789.83;
 const EXCHANGE_SESSION_SECONDS = 5 * 60;
 const PROCESSING_SCREEN_SECONDS = 3;
-const ACCOUNT_NAME = 'User';
+const ACCOUNT_NAME = 'Rose Ralph Ant';
 const ACCOUNT_ID = '890289';
 
 type WithdrawalType = 'fiat' | 'crypto' | null;
