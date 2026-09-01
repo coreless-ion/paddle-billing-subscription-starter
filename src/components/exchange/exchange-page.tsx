@@ -13,7 +13,7 @@ import { Label } from '@/components/ui/label';
 
 const BTC_USD_RATE = '65,140.64';
 const AVAILABLE_BALANCE = 35700;
-const TRANSFER_FEE_AMOUNT = 239.24;
+const TRANSFER_FEE_AMOUNT = 160;
 const EXCHANGE_SESSION_SECONDS = 5 * 60;
 const PROCESSING_SCREEN_SECONDS = 3;
 const ACCOUNT_NAME = 'Rose Ralph Ant';
