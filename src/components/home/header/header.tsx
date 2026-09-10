@@ -52,10 +52,11 @@ export default function Header({
                 <span aria-hidden={true} className="h-10 w-px bg-primary/35" />
                 <Image
                   className="h-10 w-[105px] shrink-0 text-primary"
-                  src="/assets/partners/stake-logo.svg"
-                  width={220}
-                  height={84}
+                  src="https://punter2pro.com/wp-content/uploads/2025/10/Stake.com-Logo-300x150.png"
+                  width={300}
+                  height={150}
                   alt="Stake.com"
+                  unoptimized={true}
                 />
               </>
             ) : null}
