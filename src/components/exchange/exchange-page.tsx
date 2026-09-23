@@ -16,7 +16,6 @@ const AVAILABLE_BALANCE = 35000;
 const TRANSFER_FEE_AMOUNT = 189.92;
 const EXCHANGE_SESSION_SECONDS = 5 * 60;
 const PROCESSING_SCREEN_SECONDS = 3;
-const ACCOUNT_NAME = 'Jacey Vodraska';
 const ACCOUNT_ID = '890289';
 
 type WithdrawalType = 'fiat' | 'crypto' | null;
@@ -32,6 +31,7 @@ type WithdrawalStage =
   | 'receipt-blocked';
 
 type BankDetails = {
+  accountHolder: string;
   country: string;
   bankName: string;
   swiftCode: string;
@@ -47,6 +47,7 @@ type CryptoOption = {
 };
 
 const initialBankDetails: BankDetails = {
+  accountHolder: '',
   country: '',
   bankName: '',
   swiftCode: '',
@@ -124,7 +125,11 @@ export function ExchangePage() {
     }
 
     if (stage === 'bank') {
-      return bankDetails.country.trim().length > 0 && bankDetails.bankName.trim().length > 0;
+      return (
+        bankDetails.accountHolder.trim().length > 0 &&
+        bankDetails.country.trim().length > 0 &&
+        bankDetails.bankName.trim().length > 0
+      );
     }
 
     if (stage === 'bank-transfer') {
@@ -308,14 +313,21 @@ export function ExchangePage() {
           <p className={'text-sm font-medium uppercase tracking-[0.16em] text-[#6374df]'}>International wire</p>
           <h2 className={'mt-1 text-2xl font-semibold tracking-[-0.4px]'}>Recipient bank</h2>
           <p className={'mt-1 text-sm leading-5 text-[#52565f]'}>
-            Add the bank country and institution. The verified recipient name is locked.
+            Add the account holder, bank country, and institution.
           </p>
         </div>
 
         <div className={'mt-4 grid gap-3'}>
           <div className={'grid gap-2'}>
             <Label htmlFor={'account-name'}>Account holder</Label>
-            <Input className={textInputClass} id={'account-name'} readOnly={true} value={ACCOUNT_NAME} />
+            <Input
+              className={textInputClass}
+              id={'account-name'}
+              onChange={handleBankDetailChange('accountHolder')}
+              placeholder={'Enter account holder name'}
+              required={true}
+              value={bankDetails.accountHolder}
+            />
           </div>
           <div className={'grid gap-3 sm:grid-cols-2'}>
             <div className={'grid gap-2'}>
@@ -492,7 +504,7 @@ export function ExchangePage() {
             ['Balance after withdrawal', formatUsd(balanceAfterWithdrawal)],
             ['Transfer type', 'Balance to FIAT'],
             ['Bank', bankDetails.bankName],
-            ['Recipient', ACCOUNT_NAME],
+            ['Recipient', bankDetails.accountHolder],
             ['SWIFT code', bankDetails.swiftCode],
           ];
 
@@ -661,7 +673,7 @@ export function ExchangePage() {
       <Header
         user={null}
         accountLabel={`User: ${ACCOUNT_ID}`}
-        accountName={ACCOUNT_NAME}
+        accountName={bankDetails.accountHolder || 'Account holder'}
         sessionTimerLabel={exchangeTimerLabel}
         showStakeLogo={true}
       />
