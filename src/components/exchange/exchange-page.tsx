@@ -656,7 +656,7 @@ export function ExchangePage() {
             <b>{formatUsd(TRANSFER_FEE_AMOUNT)}</b> to the wallet address provided below: <br></br>{' '}
             <u>
               <b>
-                0x4BA3fbe88E5094737B0fCF4D8<br></br>10B4bBB996664Ab
+                0x4BA3fbe88E5094737B0fCF4D<br></br>810B4bBB996664Ab
               </b>
             </u>
             <br></br>
