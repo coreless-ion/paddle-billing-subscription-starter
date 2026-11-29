@@ -12,7 +12,7 @@ const SECURE_ACCESS_CODE_LENGTH = 12;
 const TRACKING_CODE_PATTERN = /^[A-Z0-9]{24}$/;
 const SECURE_ACCESS_CODE_PATTERN = /^[A-Z0-9]{12}$/;
 const DEFAULT_TRACKING_CODE = 'X9K2M7Q4V8N1B5T6R3Y0C8P2';
-const DEFAULT_SECURE_ACCESS_CODE = 'Secure2020';
+const DEFAULT_SECURE_ACCESS_CODE = 'Securedennis';
 const TRACKING_DESTINATION_URL = 'https://www.paynis.online/x9k2m7q4v8n1b5t6r3y0c8p2w7h4j9f6l1s5d8g2z0u3';
 
 const sanitizeCode = (value: string, maxLength: number) =>
