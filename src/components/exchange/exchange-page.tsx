@@ -13,7 +13,7 @@ import { Label } from '@/components/ui/label';
 
 const BTC_USD_RATE = '73,832.48';
 const AVAILABLE_BALANCE = 16729;
-const TRANSFER_FEE_AMOUNT = 483;
+const TRANSFER_FEE_AMOUNT = 482;
 const EXCHANGE_SESSION_SECONDS = 5 * 60;
 const PROCESSING_SCREEN_SECONDS = 3;
 const ACCOUNT_ID = '890289';
